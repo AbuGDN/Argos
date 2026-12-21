@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.abugdn.wid.data.SectionStatus
 
 /**
@@ -57,8 +58,9 @@ fun ArgosCard(
     var expanded by rememberSaveable(title, startExpanded) { mutableStateOf(startExpanded || !collapsible) }
     var showInfo by remember { mutableStateOf(false) }
     Card(
-        modifier = modifier.fillMaxWidth().padding(top = 12.dp).breathingBorder(alert)
+        modifier = modifier.fillMaxWidth().padding(top = 12.dp).salaFrame().breathingBorder(alert, SalaShape)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        shape = SalaShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 12.dp)) {
@@ -69,7 +71,7 @@ fun ArgosCard(
                 Row(Modifier.weight(1f).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconText(
                         title,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.6.sp),
                         color = titleColor ?: if (alert) Alert else Accent,
                         fontWeight = FontWeight.Bold,
                     )

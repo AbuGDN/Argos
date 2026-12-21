@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abugdn.wid.data.TAG_LABELS
 import com.abugdn.wid.repository
@@ -277,101 +279,9 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
             if (tab == 1) {
                 TrendBody(onRegion)
             } else {
-            // Camadas do mapa: rolam de lado, porque já são muitas.
-            Row(
-                Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-            ) {
-                FilterChip(selected = satellite, onClick = { satellite = !satellite }, label = { IconText("🛰 Satélite") })
-                FilterChip(
-                    selected = byCity,
-                    onClick = { byCity = !byCity },
-                    label = { IconText("📍 Por cidade") },
-                )
-                FilterChip(
-                    selected = showBases,
-                    onClick = {
-                        showBases = !showBases
-                        if (showBases) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.0, 600L)
-                    },
-                    label = { IconText("🪖 Bases") },
-                )
-                FilterChip(
-                    selected = showRanges,
-                    onClick = {
-                        showRanges = !showRanges
-                        highlight = null
-                        if (showRanges) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.6, 600L)
-                    },
-                    label = { IconText("🎯 Alcances") },
-                )
-                if (fireZones.isNotEmpty()) {
-                    FilterChip(
-                        selected = showFires,
-                        onClick = { showFires = !showFires },
-                        label = { IconText("🔥 Focos") },
-                    )
-                }
-                if (militaryZones.isNotEmpty()) {
-                    FilterChip(
-                        selected = showMilitary,
-                        onClick = {
-                            showMilitary = !showMilitary
-                            if (showMilitary) mapView.controller.animateTo(GeoPoint(33.0, 40.0), 3.6, 600L)
-                        },
-                        label = { IconText("✈ Militares") },
-                    )
-                }
-                if (carriers.isNotEmpty()) {
-                    FilterChip(
-                        selected = showCarriers,
-                        onClick = {
-                            showCarriers = !showCarriers
-                            if (showCarriers) mapView.controller.animateTo(GeoPoint(25.0, 30.0), 2.6, 600L)
-                        },
-                        label = { IconText("⚓ Porta-aviões") },
-                    )
-                }
-                if (straits.isNotEmpty()) {
-                    FilterChip(
-                        selected = showStraits,
-                        onClick = {
-                            showStraits = !showStraits
-                            if (showStraits) mapView.controller.animateTo(GeoPoint(28.0, 42.0), 3.4, 600L)
-                        },
-                        label = { IconText("🚢 Estreitos") },
-                    )
-                }
-                if (disasters.isNotEmpty()) {
-                    FilterChip(
-                        selected = showDisasters,
-                        onClick = {
-                            showDisasters = !showDisasters
-                            if (showDisasters) mapView.controller.animateTo(GeoPoint(20.0, 30.0), 2.5, 600L)
-                        },
-                        label = { IconText("🌍 Desastres") },
-                    )
-                }
-                if (quakes.isNotEmpty()) {
-                    FilterChip(
-                        selected = showQuakes,
-                        onClick = { showQuakes = !showQuakes },
-                        label = { IconText("🌋 Sismos") },
-                    )
-                }
-                if (radar?.frontline != null) {
-                    FilterChip(
-                        selected = showFront,
-                        onClick = {
-                            showFront = !showFront
-                            if (showFront) mapView.controller.animateTo(GeoPoint(47.8, 36.5), 5.5, 600L)
-                        },
-                        label = { IconText("🗺 Frente (Ucrânia)") },
-                    )
-                }
-            }
             // O MapView desenha fora dos próprios limites ao arrastar/dar zoom; a moldura com
             // clipChildren e o clipToBounds impedem que ele pinte por cima do resto da tela.
+            val glass = remember { HazeState() }
             Box(Modifier.fillMaxWidth().weight(0.6f).clipToBounds()) {
             AndroidView(
                 factory = { ctx ->
@@ -382,7 +292,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                         addView(mapView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                     }
                 },
-                modifier = Modifier.matchParentSize().clipToBounds(),
+                modifier = Modifier.matchParentSize().clipToBounds().haze(glass),
                 update = { _ -> runCatching {
                     val map = mapView
                     map.useArgosTiles(satellite)
@@ -521,6 +431,100 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     map.invalidate()
                 }.onFailure { android.util.Log.w("Argos", "mapa: falha ao desenhar as camadas", it) } },
             )
+            // Camadas do mapa, num vidro por cima do mapa: rolam de lado, porque já são muitas.
+            Row(
+                Modifier.align(Alignment.TopStart).padding(8.dp).glass(glass)
+                    .horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 6.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(selected = satellite, onClick = { satellite = !satellite }, label = { IconText("🛰 Satélite") })
+                FilterChip(
+                    selected = byCity,
+                    onClick = { byCity = !byCity },
+                    label = { IconText("📍 Por cidade") },
+                )
+                FilterChip(
+                    selected = showBases,
+                    onClick = {
+                        showBases = !showBases
+                        if (showBases) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.0, 600L)
+                    },
+                    label = { IconText("🪖 Bases") },
+                )
+                FilterChip(
+                    selected = showRanges,
+                    onClick = {
+                        showRanges = !showRanges
+                        highlight = null
+                        if (showRanges) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.6, 600L)
+                    },
+                    label = { IconText("🎯 Alcances") },
+                )
+                if (fireZones.isNotEmpty()) {
+                    FilterChip(
+                        selected = showFires,
+                        onClick = { showFires = !showFires },
+                        label = { IconText("🔥 Focos") },
+                    )
+                }
+                if (militaryZones.isNotEmpty()) {
+                    FilterChip(
+                        selected = showMilitary,
+                        onClick = {
+                            showMilitary = !showMilitary
+                            if (showMilitary) mapView.controller.animateTo(GeoPoint(33.0, 40.0), 3.6, 600L)
+                        },
+                        label = { IconText("✈ Militares") },
+                    )
+                }
+                if (carriers.isNotEmpty()) {
+                    FilterChip(
+                        selected = showCarriers,
+                        onClick = {
+                            showCarriers = !showCarriers
+                            if (showCarriers) mapView.controller.animateTo(GeoPoint(25.0, 30.0), 2.6, 600L)
+                        },
+                        label = { IconText("⚓ Porta-aviões") },
+                    )
+                }
+                if (straits.isNotEmpty()) {
+                    FilterChip(
+                        selected = showStraits,
+                        onClick = {
+                            showStraits = !showStraits
+                            if (showStraits) mapView.controller.animateTo(GeoPoint(28.0, 42.0), 3.4, 600L)
+                        },
+                        label = { IconText("🚢 Estreitos") },
+                    )
+                }
+                if (disasters.isNotEmpty()) {
+                    FilterChip(
+                        selected = showDisasters,
+                        onClick = {
+                            showDisasters = !showDisasters
+                            if (showDisasters) mapView.controller.animateTo(GeoPoint(20.0, 30.0), 2.5, 600L)
+                        },
+                        label = { IconText("🌍 Desastres") },
+                    )
+                }
+                if (quakes.isNotEmpty()) {
+                    FilterChip(
+                        selected = showQuakes,
+                        onClick = { showQuakes = !showQuakes },
+                        label = { IconText("🌋 Sismos") },
+                    )
+                }
+                if (radar?.frontline != null) {
+                    FilterChip(
+                        selected = showFront,
+                        onClick = {
+                            showFront = !showFront
+                            if (showFront) mapView.controller.animateTo(GeoPoint(47.8, 36.5), 5.5, 600L)
+                        },
+                        label = { IconText("🗺 Frente (Ucrânia)") },
+                    )
+                }
+            }
             val legend = mapLegend(
                 context = context,
                 regions = !byCity,
@@ -533,7 +537,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                 disasters = if (showDisasters) disasters.map { it.type }.distinct() else emptyList(),
                 fires = showFires && fireZones.isNotEmpty(),
             )
-            MapLegend(legend, expanded = showLegend, onToggle = { showLegend = !showLegend }, modifier = Modifier.align(Alignment.BottomStart))
+            MapLegend(legend, expanded = showLegend, onToggle = { showLegend = !showLegend }, glass = glass, modifier = Modifier.align(Alignment.BottomStart))
             }
             Text(
                 if (satellite) SATELLITE_CREDIT else DARK_MAP_CREDIT,
@@ -1085,11 +1089,11 @@ private fun mapLegend(
 
 /** Faixa no pé do mapa com o que cada ícone quer dizer; recolhe num toque. */
 @Composable
-private fun MapLegend(items: List<LegendItem>, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+private fun MapLegend(items: List<LegendItem>, expanded: Boolean, onToggle: () -> Unit, glass: HazeState, modifier: Modifier = Modifier) {
     if (items.isEmpty()) return
     Row(
-        modifier.padding(6.dp)
-            .background(Ink.copy(alpha = 0.78f), androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+        modifier.padding(8.dp)
+            .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
             .clickable(onClick = onToggle)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

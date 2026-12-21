@@ -309,7 +309,7 @@ fun HomePanel(order: List<String>, hidden: Set<String>, onRoute: (String) -> Uni
                         alert = clock.level == "crítica",
                         onClick = { onRoute("clock") },
                     ) {
-                        CountUpText(clock.index.toLong(), MaterialTheme.typography.headlineSmall, color = tensionColor(clock.level), fontWeight = FontWeight.Black)
+                        CountUpText(clock.index.toLong(), MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), color = tensionColor(clock.level), fontWeight = FontWeight.Black)
                     }
                 }
                 "radar" -> {
@@ -375,17 +375,19 @@ private fun MiniCard(
     valueContent: (@Composable () -> Unit)? = null,
 ) {
     Card(
-        modifier = Modifier.width(150.dp).height(104.dp).breathingBorder(alert).clickable(onClick = onClick),
+        modifier = Modifier.width(150.dp).height(104.dp).salaFrame().breathingBorder(alert, SalaShape).clickable(onClick = onClick),
+        shape = SalaShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(Modifier.padding(10.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = if (alert) Alert else Accent, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(label, style = salaLabel(), color = if (alert) Alert else Accent, fontWeight = FontWeight.Bold, maxLines = 1)
             if (valueContent != null) {
                 valueContent()
             } else if (value != null) {
+                // Número/estado em mono, grande, como leitura de instrumento.
                 Text(
                     value,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = Mono),
                     fontWeight = FontWeight.Bold,
                     color = valueColor ?: MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

@@ -198,6 +198,13 @@ android/app/src/main/java/com/abugdn/wid/
   ui/RadarScreen.kt      aba Radar: Sensores, Mercados, Números (+ Contexto no fim), Vozes (+ Análise no fim);
                          rotas antigas "radar:4"/"radar:5" passam por radarTabFor(); em Sensores os
                          cartões em alerta sobem e os calmos vêm recolhidos
+  ui/Sala.kt             visual "sala de situação + vidro" (ramo prototipo-sala-vidro, 21/12/2026, ainda não
+                         publicado): SalaShape (cantos 4 dp), salaFrame (moldura de 1 px), salaLabel (mono
+                         espaçado), utcNow(); glass(state) = vidro com borrão (biblioteca Haze 1.1.1: as 1.5+
+                         puxam Compose mais novo que o BOM). Vidro só onde há imagem atrás: camadas e legenda
+                         do mapa (o MapView do osmdroid é borrado de verdade no Android 12+) e manchete da
+                         Principal do dia sobre a foto. No tema, labelMedium é mono; labelSmall NÃO (frase
+                         longa em mono ficou ilegível)
   ui/Cards.kt            ArgosCard: cartão padrão (título, "fonte · atualizado há X", ⓘ com a explicação,
                          recolhível). Cartão novo usa ele; texto longo de fonte vai no `info`, não no corpo
   ui/Tools.kt            Ferramentas (TOOL_GROUPS) e painel da tela Hoje. Navegação por rotas em
@@ -326,6 +333,9 @@ web/                     página de download (index.html, icon.svg), status.html
   sem fazer nada. run.sh usa W/H de `wm size` (swipeup, tap relativo) e `tool "busca" "Nome"` para abrir
   ferramenta pela busca. Até 01/10/2026 o roteiro saía do app no passo 15 e as telas seguintes não eram
   testadas; verde do workflow não prova tela: confira as capturas (artefato "smoke").
+- **Prévia no PC** (ramo `prototipo-sala-vidro`): build debug = "Argos prévia" (`com.abugdn.wid.previa`), instala ao
+  lado do app real; `gradlew assembleDebug -Pemulador` inclui x86_64. Ferramentas e emulador desta máquina: capítulo
+  `docs/modulos/argos.md` do ClaudeV3.
 - **Teste de fumaça sem publicar**: push que mexe em `android/` publica release em QUALQUER branch. Para testar
   antes, mande para uma branch de teste com um commit vazio `[skip ci]` no topo (nenhum workflow de push
   roda), dispare "Teste de fumaça" nessa branch e só depois mande o commit real para a base.

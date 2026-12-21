@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import com.abugdn.wid.data.ThemeMode
 
 // Identidade Argos, paleta "Ordem": preto profundo, ouro antigo, osso e vermelho-sangue.
@@ -36,7 +37,7 @@ private val dark = darkColorScheme(
     onBackground = Bone,
     surface = Ink,
     onSurface = Bone,
-    surfaceVariant = Color(0xFF121214),
+    surfaceVariant = Color(0xFF0B0B0D),
     onSurfaceVariant = Ash,
     surfaceContainer = Color(0xFF0E0E10),
     surfaceContainerLow = Color(0xFF0A0A0B),
@@ -89,6 +90,9 @@ private fun argosTypography(): Typography {
         titleLarge = base.titleLarge.copy(fontFamily = serif),
         titleMedium = base.titleMedium.copy(fontFamily = serif),
         titleSmall = base.titleSmall.copy(fontFamily = serif),
+        // Sala de situação: títulos de cartão e selos em mono, como num painel. O labelSmall (linhas de
+        // fonte, dicas, créditos) fica sem serifa: em mono, frase longa ficava larga e difícil de ler.
+        labelMedium = base.labelMedium.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.sp),
     )
 }
 

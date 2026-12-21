@@ -18,6 +18,8 @@ android {
         versionName = "1.0.${System.getenv("WID_VERSION_CODE") ?: "0"}"
         // Só processadores de celular: corta as bibliotecas nativas x86 do ML Kit.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // Emulador do PC: `gradlew assembleDebug -Pemulador` inclui x86_64.
+        if (project.hasProperty("emulador")) ndk { abiFilters += "x86_64" }
     }
 
     // Chave fixa no repositório: app de uso pessoal, e assim toda build (local ou CI)
@@ -38,6 +40,10 @@ android {
         }
         debug {
             signingConfig = signingConfigs.getByName("wid")
+            // Prévia instala AO LADO do Argos real (outro id, outro nome): não mexe na instalação
+            // nem nas atualizações do Obtainium.
+            applicationIdSuffix = ".previa"
+            resValue("string", "app_name", "Argos prévia")
         }
     }
 
@@ -77,6 +83,9 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("io.coil-kt:coil-compose:2.7.0")
+    // Vidro (borrão do que está atrás) no mapa e nas fotos. 1.1.1 pede Compose 1.7.5, que o BOM
+    // 2024.12.01 já cobre; as versões 1.5+ puxariam um Compose mais novo.
+    implementation("dev.chrisbanes.haze:haze:1.1.1")
     implementation("org.osmdroid:osmdroid-android:6.1.20")
     implementation("net.dankito.readability4j:readability4j:1.0.8")
 

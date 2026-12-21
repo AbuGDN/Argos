@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import dev.chrisbanes.haze.haze
 import com.abugdn.wid.data.Cluster
 import com.abugdn.wid.data.TOPIC_LABELS
 import com.abugdn.wid.data.TAG_LABELS
@@ -165,11 +166,15 @@ fun HomeScreen(
                         Text("ARGOS", fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, letterSpacing = 4.sp, color = Accent)
                         feed?.let { f ->
                             val fresh = f.clusters.count { it.id !in readIds && isNewSinceLastVisit(it, repo.previousVisit) }
-                            Text(
-                                "Atualizado ${relativeTime(f.generatedAt)}" + if (fresh > 0) " · $fresh novas" else "",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Row {
+                                Text(
+                                    "Atualizado ${relativeTime(f.generatedAt)}" + if (fresh > 0) " · $fresh novas" else "",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                // Relógio UTC da sala de situação.
+                                Text(" · ${utcNow()}", style = salaLabel(), color = Accent)
+                            }
                         }
                     }
                     }
@@ -375,15 +380,45 @@ private fun WidgetHint(onAdd: () -> Unit, onDismiss: () -> Unit) {
 @Composable
 private fun TopCard(c: Cluster, onOpen: (String) -> Unit) {
     val translator = LocalContext.current.repository.translator
+    val withPhoto = c.image != null && !LocalDataSaver.current
     Card(
-        modifier = Modifier.padding(16.dp).fillMaxWidth().clickable { onOpen(c.id) },
+        modifier = Modifier.padding(16.dp).fillMaxWidth().salaFrame().clickable { onOpen(c.id) },
+        shape = SalaShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        NewsImage(c, Modifier.sharedKey("img-${c.id}").fillMaxWidth().aspectRatio(16f / 9f), revealable = false)
+        if (withPhoto) {
+            // Foto inteira com a manchete num vidro por cima (o vidro borra a própria foto).
+            val glass = remember { dev.chrisbanes.haze.HazeState() }
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+                NewsImage(
+                    c,
+                    Modifier.sharedKey("img-${c.id}").fillMaxSize().haze(glass),
+                    revealable = false,
+                )
+                Column(
+                    Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(10.dp).fillMaxWidth()
+                        .glass(glass).padding(12.dp, 10.dp),
+                ) {
+                    Text("PRINCIPAL DO DIA", color = Accent, style = salaLabel(), fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        translator.display(c.title, c.lang),
+                        modifier = Modifier.sharedKey("title-${c.id}"),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Bone,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
         Column(Modifier.padding(16.dp)) {
-            Text("PRINCIPAL DO DIA", color = Accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text(translator.display(c.title, c.lang), modifier = Modifier.sharedKey("title-${c.id}"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            if (!withPhoto) {
+                Text("PRINCIPAL DO DIA", color = Accent, style = salaLabel(), fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text(translator.display(c.title, c.lang), modifier = Modifier.sharedKey("title-${c.id}"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            }
             if (c.summary.isNotBlank()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
