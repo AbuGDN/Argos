@@ -348,7 +348,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                             position = GeoPoint(b.lat, b.lon)
                             title = "${BASE_FLAGS[b.operator] ?: "🪖"} ${b.name} · ${b.host}"
                             snippet = b.note
-                            icon = MapGlyphs.drawable(context, MapGlyphs.base(context, BASE_COLORS[b.operator] ?: 0xFF8A8578.toInt()))
+                            icon = MapGlyphs.drawable(context, MapGlyphs.base(context, BASE_COLORS[b.operator] ?: 0xFF8A86A0.toInt()))
                             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                         })
                     }
@@ -398,19 +398,19 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                         val alertPoints = feed?.regions.orEmpty()
                             .filter { (_, r) -> r.spike || r.level == "crítica" || r.signals.isNotEmpty() }
                             .mapNotNull { (tag, _) -> REGION_POINTS[tag] }
-                        if (alertPoints.isNotEmpty()) map.overlays.add(PulseOverlay(alertPoints, 0xFFB3122E.toInt(), blink = false))
+                        if (alertPoints.isNotEmpty()) map.overlays.add(PulseOverlay(alertPoints, 0xFFD6337F.toInt(), blink = false))
                         if (showMilitary) {
                             // Só os que estão no ar piscam, como num radar de controle aéreo.
                             val planes = militaryZones.flatMap { it.aircraft }.filter { it.alt > 0.0 }.map { GeoPoint(it.lat, it.lon) }
-                            if (planes.isNotEmpty()) map.overlays.add(PulseOverlay(planes, 0xFFC9A227.toInt(), blink = true))
+                            if (planes.isNotEmpty()) map.overlays.add(PulseOverlay(planes, 0xFF7B5BD6.toInt(), blink = true))
                         }
                         if (showDisasters) {
                             val red = disasters.filter { it.level == "red" && it.active }.map { GeoPoint(it.lat, it.lon) }
-                            if (red.isNotEmpty()) map.overlays.add(PulseOverlay(red, 0xFFB3122E.toInt(), blink = false))
+                            if (red.isNotEmpty()) map.overlays.add(PulseOverlay(red, 0xFFD6337F.toInt(), blink = false))
                         }
                         if (showStraits) {
                             val slow = straits.filter { it.dropped() }.map { STRAIT_POINTS.getValue(it.id).let { (la, lo) -> GeoPoint(la, lo) } }
-                            if (slow.isNotEmpty()) map.overlays.add(PulseOverlay(slow, 0xFFB3122E.toInt(), blink = false))
+                            if (slow.isNotEmpty()) map.overlays.add(PulseOverlay(slow, 0xFFD6337F.toInt(), blink = false))
                         }
                     }
                     if (!byCity) counts.forEach { (tag, n) ->
@@ -846,7 +846,7 @@ private class PulseOverlay(
 private fun frontPolygon(map: MapView, rings: List<List<List<Double>>>, occupied: Boolean): Polygon = Polygon(map).apply {
     points = rings.first().map { GeoPoint(it[0], it[1]) }
     holes = rings.drop(1).map { ring -> ring.map { GeoPoint(it[0], it[1]) } }
-    val color = if (occupied) 0xFFB3122E.toInt() else 0xFFBCAAA4.toInt()
+    val color = if (occupied) 0xFFD6337F.toInt() else 0xFFBCAAA4.toInt()
     outlinePaint.color = color
     outlinePaint.strokeWidth = 1.5f * map.context.resources.displayMetrics.density
     fillPaint.color = (color and 0x00FFFFFF) or (if (occupied) 0x55000000 else 0x40000000)
@@ -880,8 +880,8 @@ private fun fireCenter(z: com.abugdn.wid.data.FireZone): GeoPoint? {
     return GeoPoint(pts.sumOf { it[0] } / pts.size, pts.sumOf { it[1] } / pts.size)
 }
 
-private val RANGE_RED = 0xFFB3122E.toInt()
-private val RANGE_GOLD = 0xFFC9A227.toInt()
+private val RANGE_RED = 0xFFD6337F.toInt()
+private val RANGE_GOLD = 0xFF7B5BD6.toInt()
 
 /** Círculo geodésico de alcance: vermelho para ataque, ouro para defesa. */
 private fun rangePolygon(map: MapView, arc: RangeArc, highlighted: Boolean = false): Polygon = Polygon(map).apply {
@@ -1065,7 +1065,7 @@ private fun mapLegend(
     }
     if (bases) {
         listOf("EUA" to "EUA", "Rússia" to "Rússia", "China" to "China", "França" to "França/Reino Unido", "Turquia" to "Turquia")
-            .forEach { (op, label) -> add(LegendItem(MapGlyphs.base(context, BASE_COLORS[op] ?: 0xFF8A8578.toInt()), "base: $label")) }
+            .forEach { (op, label) -> add(LegendItem(MapGlyphs.base(context, BASE_COLORS[op] ?: 0xFF8A86A0.toInt()), "base: $label")) }
     }
     if (quakes) {
         add(LegendItem(MapGlyphs.quake(context, 4.5, explosion = false), "sismo"))
@@ -1093,7 +1093,7 @@ private fun MapLegend(items: List<LegendItem>, expanded: Boolean, onToggle: () -
     if (items.isEmpty()) return
     Row(
         modifier.padding(8.dp)
-            .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
             .clickable(onClick = onToggle)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

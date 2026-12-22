@@ -36,11 +36,12 @@ import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
 
-private val EyeCopper = Color(0xFFC8662B)
+private val EyeCopper = Color(0xFFB0479E)
 
 /**
- * O olho do Argos reage à tensão global: meio fechado e cinza quando está calmo, dourado e
- * aberto na moderada, cobre na alta, vermelho e pulsando na crítica. Pisca de vez em quando.
+ * O olho do Argos reage à tensão global: o triângulo fica sempre no roxo da marca; o olho dentro dele
+ * muda (meio fechado e cinza no calmo, roxo e aberto na moderada, orquídea na alta, fúcsia e pulsando
+ * na crítica). Pisca de vez em quando.
  */
 @Composable
 fun ArgosEyeIcon(level: String?, modifier: Modifier = Modifier, size: Dp = 30.dp) {
@@ -74,6 +75,7 @@ fun ArgosEyeIcon(level: String?, modifier: Modifier = Modifier, size: Dp = 30.dp
         val w = this.size.width
         val h = this.size.height
         val c = color.copy(alpha = alpha)
+        val brand = Accent.copy(alpha = if (level == "crítica") 0.6f + 0.4f * alpha else 1f)
         val stroke = Stroke(width = w * 0.07f, join = StrokeJoin.Round)
         val tri = Path().apply {
             moveTo(w / 2, h * 0.06f)
@@ -81,7 +83,7 @@ fun ArgosEyeIcon(level: String?, modifier: Modifier = Modifier, size: Dp = 30.dp
             lineTo(w * 0.04f, h * 0.9f)
             close()
         }
-        drawPath(tri, c, style = stroke)
+        drawPath(tri, brand, style = stroke)
         val ey = h * 0.6f
         val ew = w * 0.24f
         val eh = ew * 0.85f * open * blink.value

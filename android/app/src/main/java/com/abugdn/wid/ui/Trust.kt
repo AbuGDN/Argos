@@ -44,7 +44,7 @@ fun confidenceBadge(c: Cluster): String? {
 }
 
 private fun confidenceColor(level: String): Color = when (level) {
-    "alta" -> Color(0xFF6E8B6A)
+    "alta" -> Color(0xFF6C6A8E)
     "media" -> Accent
     "conflito" -> Alert
     else -> Ash

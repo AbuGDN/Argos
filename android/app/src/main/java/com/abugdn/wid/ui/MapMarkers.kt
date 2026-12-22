@@ -20,11 +20,11 @@ import kotlin.math.sin
  * (o rumo do avião vai de 15 em 15 graus), porque o mapa refaz as camadas a cada mudança.
  */
 internal object MapGlyphs {
-    private const val INK = 0xFF050505.toInt()
-    private const val GOLD = 0xFFC9A227.toInt()
-    private const val BONE = 0xFFE8E2D0.toInt()
-    private const val ASH = 0xFF8A8578.toInt()
-    const val RED = 0xFFB3122E.toInt()
+    private const val INK = 0xFF07060A.toInt()
+    private const val GOLD = 0xFF7B5BD6.toInt()
+    private const val BONE = 0xFFE7E3F0.toInt()
+    private const val ASH = 0xFF8A86A0.toInt()
+    const val RED = 0xFFD6337F.toInt()
     const val QUAKE = 0xFFE0521B.toInt()
 
     private val cache = HashMap<String, Bitmap>()
@@ -57,9 +57,9 @@ internal object MapGlyphs {
     fun aircraftColor(category: String): Int = when (category) {
         "reabastecedor" -> GOLD
         "radar" -> 0xFF4FC3F7.toInt()
-        "espionagem" -> 0xFFB388FF.toInt()
+        "espionagem" -> 0xFF80CBC4.toInt()
         "bombardeiro" -> RED
-        "caça" -> 0xFFC8662B.toInt()
+        "caça" -> 0xFFB0479E.toInt()
         "transporte" -> BONE
         else -> ASH
     }
@@ -216,8 +216,8 @@ internal object MapGlyphs {
 
     fun disasterColor(level: String): Int = when (level) {
         "red" -> RED
-        "orange" -> 0xFFC8662B.toInt()
-        else -> 0xFF6E8B6A.toInt()
+        "orange" -> 0xFFB0479E.toInt()
+        else -> 0xFF6C6A8E.toInt()
     }
 
     private val flamePath by lazy { symbol("🔥") }
@@ -318,9 +318,9 @@ internal object MapGlyphs {
 
     fun tensionColor(level: String?): Int = when (level) {
         "crítica" -> RED
-        "alta" -> 0xFFC8662B.toInt()
+        "alta" -> 0xFFB0479E.toInt()
         "moderada" -> GOLD
-        "baixa" -> 0xFF6E8B6A.toInt()
+        "baixa" -> 0xFF6C6A8E.toInt()
         else -> 0
     }
 

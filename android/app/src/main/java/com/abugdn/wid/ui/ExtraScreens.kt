@@ -67,8 +67,8 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-private val ORANGE = Color(0xFFC8662B)
-private val GREEN = Color(0xFF6E8B6A)
+private val ORANGE = Color(0xFFB0479E)
+private val GREEN = Color(0xFF6C6A8E)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

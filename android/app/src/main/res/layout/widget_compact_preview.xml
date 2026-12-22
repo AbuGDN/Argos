@@ -12,14 +12,14 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:text="▲"
-        android:textColor="#FFC9A227" />
+        android:textColor="#FF7B5BD6" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:maxLines="2"
         android:text="Israel ataca alvos do Hezbollah em Beirute"
-        android:textColor="#FFE8E2D0"
+        android:textColor="#FFE7E3F0"
         android:textSize="13sp"
         android:textStyle="bold" />
 </LinearLayout>

@@ -375,8 +375,8 @@ private fun MiniCard(
     valueContent: (@Composable () -> Unit)? = null,
 ) {
     Card(
-        modifier = Modifier.width(150.dp).height(104.dp).salaFrame().breathingBorder(alert, SalaShape).clickable(onClick = onClick),
-        shape = SalaShape,
+        modifier = Modifier.width(150.dp).height(104.dp).salaFrame().breathingBorder(alert, CardShape).clickable(onClick = onClick),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(Modifier.padding(10.dp)) {

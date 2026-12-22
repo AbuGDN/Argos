@@ -304,6 +304,6 @@ fun StampFlash(trigger: Int, text: String, modifier: Modifier = Modifier) {
             .border(3.dp, Alert, RoundedCornerShape(4.dp))
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
-        Text(text, color = Alert, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 3.sp)
+        Text(text, color = Alert, fontFamily = ArgosMono, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 3.sp)
     }
 }

@@ -105,8 +105,8 @@ fun radarTabFor(n: Int): Int = when (n) {
     else -> 0
 }
 
-private val Moss = Color(0xFF6E8B6A)
-private val Copper = Color(0xFFC8662B)
+private val Moss = Color(0xFF6C6A8E)
+private val Copper = Color(0xFFB0479E)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

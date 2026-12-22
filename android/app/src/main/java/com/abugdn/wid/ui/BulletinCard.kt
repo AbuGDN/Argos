@@ -15,11 +15,11 @@ import java.time.format.DateTimeFormatter
 private const val W = 1080
 private const val H = 1350
 private const val MARGIN = 60f
-private val GOLD = 0xFFC9A227.toInt()
-private val BLOOD = 0xFFB3122E.toInt()
-private val BONE = 0xFFE8E2D0.toInt()
-private val ASH = 0xFF8A8578.toInt()
-private val INK = 0xFF050505.toInt()
+private val GOLD = 0xFF7B5BD6.toInt()
+private val BLOOD = 0xFFD6337F.toInt()
+private val BONE = 0xFFE7E3F0.toInt()
+private val ASH = 0xFF8A86A0.toInt()
+private val INK = 0xFF07060A.toInt()
 
 private val short = DateTimeFormatter.ofPattern("dd/MM")
 private val full = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -94,7 +94,7 @@ fun drawBulletin(b: Bulletin, translator: Translator): Bitmap {
         // Sem espaço para mais um quadro (títulos longos): para antes do rodapé.
         if (y > H - 250f) return
         y += 18f
-        canvas.drawLine(MARGIN, y, W - MARGIN, y, rule.apply { color = 0xFF3A362C.toInt() })
+        canvas.drawLine(MARGIN, y, W - MARGIN, y, rule.apply { color = 0xFF3A3548.toInt() })
         y += 44f
         canvas.drawText(title, MARGIN, y, label.apply { color = if (alert) BLOOD else GOLD })
         val l = layout(main, body.apply { textSize = 38f; typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD) }, (W - MARGIN * 2).toInt(), 1)

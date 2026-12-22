@@ -42,8 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
@@ -286,12 +288,18 @@ private fun App(
         bottomBar = {
             val overlay = settingsOpen || storyOpen || regionOpen != null || missedOpen || vigilOpen || bulletinOpen || clockOpen || toolsOpen || page != null
             if (openCluster == null && !overlay) {
-                // Sala de situação: barra preta lisa, fio fino em cima, aba atual em ouro.
-                val line = MaterialTheme.colorScheme.outline
+                // Pílula de vidro flutuando sobre o fundo; nos temas AMOLED e claro, pílula opaca.
+                val pill = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+                Box(
+                    Modifier.navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp)
+                        .clip(pill)
+                        .background(if (LocalGlassUi.current) Color(0x1AFFFFFF) else MaterialTheme.colorScheme.surfaceContainer)
+                        .salaFrame(pill),
+                ) {
                 NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.background,
+                    containerColor = Color.Transparent,
                     tonalElevation = 0.dp,
-                    modifier = Modifier.drawBehind { drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+                    windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
                 ) {
                     Tab.entries.forEach { t ->
                         NavigationBarItem(
@@ -306,6 +314,7 @@ private fun App(
                             ),
                         )
                     }
+                }
                 }
             }
         },

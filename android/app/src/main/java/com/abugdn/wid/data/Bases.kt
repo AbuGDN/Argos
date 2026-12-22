@@ -15,11 +15,11 @@ data class MilitaryBase(
 
 /** Cor do marcador de cada país que opera a base (vermelho fica só para alertas). */
 val BASE_COLORS = mapOf(
-    "EUA" to 0xFFC9A227.toInt(),
-    "Rússia" to 0xFFE8E2D0.toInt(),
+    "EUA" to 0xFF7B5BD6.toInt(),
+    "Rússia" to 0xFFE7E3F0.toInt(),
     "China" to 0xFF6E8BA8.toInt(),
-    "França" to 0xFF6E8B6A.toInt(),
-    "Reino Unido" to 0xFF6E8B6A.toInt(),
+    "França" to 0xFF6C6A8E.toInt(),
+    "Reino Unido" to 0xFF6C6A8E.toInt(),
     "Turquia" to 0xFFA87B4F.toInt(),
 )
 

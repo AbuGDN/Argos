@@ -322,7 +322,7 @@ private fun ArticleText(cluster: Cluster, state: TextState, showOriginal: Boolea
             val settings by repo.settings.state.collectAsStateWithLifecycle()
             val base = MaterialTheme.typography.bodyLarge
             val readerStyle = base.copy(
-                fontFamily = if (settings.readerSerif) FontFamily.Serif else base.fontFamily,
+                fontFamily = if (settings.readerSerif) ArgosSerif else base.fontFamily,
                 lineHeight = if (settings.readerWide) base.fontSize * 1.75f else base.lineHeight,
             )
             if (paired && translated != null) {

@@ -44,31 +44,31 @@ class ClockWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 private fun levelColor(level: String): Color = when (level) {
-    "crítica" -> Color(0xFFB3122E)
-    "alta" -> Color(0xFFC8662B)
-    "moderada" -> Color(0xFFC9A227)
-    else -> Color(0xFF6E8B6A)
+    "crítica" -> Color(0xFFD6337F)
+    "alta" -> Color(0xFFB0479E)
+    "moderada" -> Color(0xFF9479EA)
+    else -> Color(0xFF6C6A8E)
 }
 
 @Composable
 private fun ClockBody(clock: GlobalClock?) {
     val action = actionStartActivity<MainActivity>(actionParametersOf(ActionParameters.Key<String>(EXTRA_SHORTCUT) to "clock"))
     Column(
-        modifier = GlanceModifier.fillMaxSize().background(Color(0xFF050505)).cornerRadius(16.dp)
+        modifier = GlanceModifier.fillMaxSize().background(Color(0xFF07060A)).cornerRadius(16.dp)
             .padding(12.dp).clickable(action),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("👁 RELÓGIO DO ARGOS", style = TextStyle(color = ColorProvider(Color(0xFFC9A227)), fontSize = 10.sp, fontWeight = FontWeight.Bold))
+        Text("👁 RELÓGIO DO ARGOS", style = TextStyle(color = ColorProvider(Color(0xFF9479EA)), fontSize = 10.sp, fontWeight = FontWeight.Bold))
         if (clock == null) {
-            Text("Abra o Argos", style = TextStyle(color = ColorProvider(Color(0xFF8A8578)), fontSize = 12.sp))
+            Text("Abra o Argos", style = TextStyle(color = ColorProvider(Color(0xFF8A86A0)), fontSize = 12.sp))
         } else {
             val color = ColorProvider(levelColor(clock.level))
             Text("${clock.index}", style = TextStyle(color = color, fontSize = 44.sp, fontWeight = FontWeight.Bold))
             Text(clock.level.uppercase(), style = TextStyle(color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold))
             Text(
                 TAG_LABELS[clock.leader] ?: clock.leader,
-                style = TextStyle(color = ColorProvider(Color(0xFF8A8578)), fontSize = 10.sp),
+                style = TextStyle(color = ColorProvider(Color(0xFF8A86A0)), fontSize = 10.sp),
                 maxLines = 1,
             )
         }

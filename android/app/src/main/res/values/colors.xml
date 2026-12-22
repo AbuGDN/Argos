@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Paleta Argos: preto profundo, ouro antigo. -->
-    <color name="bg">#FF050505</color>
-    <color name="accent">#FFC9A227</color>
-    <color name="icon_bg">#FF050505</color>
+    <color name="bg">#FF07060A</color>
+    <color name="accent">#FF7B5BD6</color>
+    <color name="icon_bg">#FF07060A</color>
 </resources>

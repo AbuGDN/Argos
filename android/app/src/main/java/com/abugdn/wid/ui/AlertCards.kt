@@ -161,7 +161,7 @@ fun TravelCard(section: TravelSection, radar: RadarData, onRegion: (String) -> U
                     style = MaterialTheme.typography.labelMedium,
                     color = when (t.level) {
                         4 -> Alert
-                        3 -> Color(0xFFC8662B)
+                        3 -> Color(0xFFB0479E)
                         2 -> Accent
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },

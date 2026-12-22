@@ -1,5 +1,6 @@
 package com.abugdn.wid.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import dev.chrisbanes.haze.haze
 import com.abugdn.wid.data.Cluster
 import com.abugdn.wid.data.TOPIC_LABELS
 import com.abugdn.wid.data.TAG_LABELS
@@ -163,7 +163,7 @@ fun HomeScreen(
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     ArgosEyeIcon(feed?.global?.level, Modifier.padding(end = 10.dp).clickable(onClick = onClock))
                     Column {
-                        Text("ARGOS", fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, letterSpacing = 4.sp, color = Accent)
+                        Text("ARGOS", fontWeight = FontWeight.Bold, fontFamily = ArgosLogo, letterSpacing = 4.sp, color = Accent)
                         feed?.let { f ->
                             val fresh = f.clusters.count { it.id !in readIds && isNewSinceLastVisit(it, repo.previousVisit) }
                             Row {
@@ -383,21 +383,24 @@ private fun TopCard(c: Cluster, onOpen: (String) -> Unit) {
     val withPhoto = c.image != null && !LocalDataSaver.current
     Card(
         modifier = Modifier.padding(16.dp).fillMaxWidth().salaFrame().clickable { onOpen(c.id) },
-        shape = SalaShape,
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         if (withPhoto) {
-            // Foto inteira com a manchete num vidro por cima (o vidro borra a própria foto).
-            val glass = remember { dev.chrisbanes.haze.HazeState() }
+            // Foto inteira com a manchete num véu de vidro por cima. Sem borrão de verdade aqui: medido no
+            // emulador, o borrão nesta tela dobrava o tempo de cada quadro; o véu translúcido dá o mesmo ar.
             androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
                 NewsImage(
                     c,
-                    Modifier.sharedKey("img-${c.id}").fillMaxSize().haze(glass),
+                    Modifier.sharedKey("img-${c.id}").fillMaxSize(),
                     revealable = false,
                 )
                 Column(
                     Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(10.dp).fillMaxWidth()
-                        .glass(glass).padding(12.dp, 10.dp),
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color(0xB30A0810))
+                        .salaFrame(RoundedCornerShape(20.dp))
+                        .padding(12.dp, 10.dp),
                 ) {
                     Text("PRINCIPAL DO DIA", color = Accent, style = salaLabel(), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
@@ -495,7 +498,7 @@ fun ClusterRow(c: Cluster, onOpen: (String) -> Unit) {
             Spacer(Modifier.height(4.dp))
             Meta(c)
         }
-        NewsImage(c, Modifier.sharedKey("img-${c.id}").width(88.dp).aspectRatio(1f).clip(RoundedCornerShape(8.dp)), revealable = false)
+        NewsImage(c, Modifier.sharedKey("img-${c.id}").width(88.dp).aspectRatio(1f).clip(RoundedCornerShape(14.dp)), revealable = false)
     }
 }
 

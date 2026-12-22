@@ -31,11 +31,11 @@ import com.abugdn.wid.ui.EXTRA_SHORTCUT
 import com.abugdn.wid.ui.MainActivity
 import java.time.Instant
 
-private val INK = Color(0xFF050505)
-private val GOLD = Color(0xFFC9A227)
-private val BONE = Color(0xFFE8E2D0)
-private val ASH = Color(0xFF8A8578)
-private val BLOOD = Color(0xFFB3122E)
+private val INK = Color(0xFF07060A)
+private val GOLD = Color(0xFF9479EA)
+private val BONE = Color(0xFFE7E3F0)
+private val ASH = Color(0xFF8A86A0)
+private val BLOOD = Color(0xFFD6337F)
 
 /** Widget: o próximo ultimato das manchetes, com contagem regressiva (atualiza a cada sincronização). */
 class DeadlineWidget : GlanceAppWidget() {

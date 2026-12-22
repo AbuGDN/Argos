@@ -58,9 +58,9 @@ fun ArgosCard(
     var expanded by rememberSaveable(title, startExpanded) { mutableStateOf(startExpanded || !collapsible) }
     var showInfo by remember { mutableStateOf(false) }
     Card(
-        modifier = modifier.fillMaxWidth().padding(top = 12.dp).salaFrame().breathingBorder(alert, SalaShape)
+        modifier = modifier.fillMaxWidth().padding(top = 12.dp).salaFrame().breathingBorder(alert, CardShape)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
-        shape = SalaShape,
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 12.dp)) {

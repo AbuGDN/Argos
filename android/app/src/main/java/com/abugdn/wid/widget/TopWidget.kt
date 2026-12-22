@@ -37,10 +37,10 @@ import com.abugdn.wid.ui.EXTRA_CLUSTER_ID
 import com.abugdn.wid.ui.MainActivity
 import com.abugdn.wid.ui.relativeTime
 
-private val BG = Color(0xFF050505)
-private val GOLD = Color(0xFFC9A227)
-private val WHITE = Color(0xFFE8E2D0)
-private val GREY = Color(0xFF8A8578)
+private val BG = Color(0xFF07060A)
+private val GOLD = Color(0xFF9479EA)
+private val WHITE = Color(0xFFE7E3F0)
+private val GREY = Color(0xFF8A86A0)
 
 private val SMALL = DpSize(180.dp, 110.dp)
 private val LARGE = DpSize(250.dp, 200.dp)

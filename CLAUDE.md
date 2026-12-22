@@ -204,7 +204,12 @@ android/app/src/main/java/com/abugdn/wid/
                          puxam Compose mais novo que o BOM). Vidro só onde há imagem atrás: camadas e legenda
                          do mapa (o MapView do osmdroid é borrado de verdade no Android 12+) e manchete da
                          Principal do dia sobre a foto. No tema, labelMedium é mono; labelSmall NÃO (frase
-                         longa em mono ficou ilegível)
+                         longa em mono ficou ilegível). Na mesma prévia: paleta roxa (Accent #9479EA texto, AccentDeep #4B2FA0
+                         fundos, Alert fúcsia #D6337F, tensão ardósia→roxo→orquídea→fúcsia), fundo ArgosBackdrop
+                         (camada própria: redesenhar a cada quadro travava), cartões translúcidos de 20 dp, barra de
+                         baixo em pílula, fontes embutidas em res/font (Inter, Source Serif 4, JetBrains Mono, Cinzel;
+                         OFL em android/licencas-fontes). Medido no emulador: ~1,7× o tempo de quadro do app atual;
+                         borrão de verdade só no mapa. Escolha de fonte ainda em aberto com o dono
   ui/Cards.kt            ArgosCard: cartão padrão (título, "fonte · atualizado há X", ⓘ com a explicação,
                          recolhível). Cartão novo usa ele; texto longo de fonte vai no `info`, não no corpo
   ui/Tools.kt            Ferramentas (TOOL_GROUPS) e painel da tela Hoje. Navegação por rotas em

@@ -124,8 +124,8 @@ fun SirensScreen(onBack: () -> Unit) {
                     val density = m.context.resources.displayMetrics.density
                     fun dot(lat: Double, lon: Double, now: Boolean) = Polygon(m).apply {
                         setPoints(Polygon.pointsAsCircle(GeoPoint(lat, lon), if (now) 2500.0 else 1500.0))
-                        fillPaint.color = if (now) 0xCCB3122E.toInt() else 0x66C9A227
-                        outlinePaint.color = if (now) 0xFFB3122E.toInt() else 0xFFC9A227.toInt()
+                        fillPaint.color = if (now) 0xCCD6337F.toInt() else 0x667B5BD6
+                        outlinePaint.color = if (now) 0xFFD6337F.toInt() else 0xFF7B5BD6.toInt()
                         outlinePaint.strokeWidth = 1.5f * density
                         setOnClickListener { _, _, _ -> false }
                     }

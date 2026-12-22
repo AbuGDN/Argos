@@ -73,11 +73,11 @@ data class MonthlyBulletin(
 private const val MW = 1080
 private const val MH = 1350
 private const val MM = 60f
-private val M_GOLD = 0xFFC9A227.toInt()
-private val M_BLOOD = 0xFFB3122E.toInt()
-private val M_BONE = 0xFFE8E2D0.toInt()
-private val M_ASH = 0xFF8A8578.toInt()
-private val M_INK = 0xFF050505.toInt()
+private val M_GOLD = 0xFF7B5BD6.toInt()
+private val M_BLOOD = 0xFFD6337F.toInt()
+private val M_BONE = 0xFFE7E3F0.toInt()
+private val M_ASH = 0xFF8A86A0.toInt()
+private val M_INK = 0xFF07060A.toInt()
 private val monthName = DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale("pt", "BR"))
 private val dm = DateTimeFormatter.ofPattern("dd/MM")
 
@@ -135,7 +135,7 @@ fun drawMonthly(b: MonthlyBulletin, translator: Translator): Bitmap {
     val chartTop = y + 24f
     val chartH = 220f
     val values = b.clock.map { it.second }
-    val axis = Paint().apply { color = 0xFF3A362C.toInt(); strokeWidth = 2f }
+    val axis = Paint().apply { color = 0xFF3A3548.toInt(); strokeWidth = 2f }
     canvas.drawLine(MM, chartTop + chartH, MW - MM, chartTop + chartH, axis)
     listOf(25, 50, 75).forEach { v ->
         val gy = chartTop + chartH - chartH * v / 100f

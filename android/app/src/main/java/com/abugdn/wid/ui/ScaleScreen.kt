@@ -193,9 +193,9 @@ private fun scalePolygon(m: org.osmdroid.views.MapView, s: ScaleShape, center: G
         Polygon.pointsAsCircle(center, radiusKm * 1000.0)
     }
     setPoints(points)
-    val red = 0xFFB3122E.toInt()
+    val red = 0xFFD6337F.toInt()
     outlinePaint.color = red
     outlinePaint.strokeWidth = 3f * m.context.resources.displayMetrics.density
-    fillPaint.color = 0x44B3122E
+    fillPaint.color = 0x44D6337F
     setOnClickListener { _, _, _ -> false }
 }

@@ -70,7 +70,7 @@ suspend fun shareBitmap(context: Context, bitmap: Bitmap, name: String, text: St
 private fun drawCard(cluster: Cluster, title: String, photo: Bitmap?): Bitmap {
     val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    canvas.drawColor(0xFF050505.toInt())
+    canvas.drawColor(0xFF07060A.toInt())
     var y = 110f
 
     if (photo != null) {
@@ -82,24 +82,24 @@ private fun drawCard(cluster: Cluster, title: String, photo: Bitmap?): Bitmap {
         val top = (photo.height - srcH) / 2
         canvas.drawBitmap(photo, Rect(left, top, left + srcW, top + srcH), Rect(0, 0, W, PHOTO_H), Paint(Paint.FILTER_BITMAP_FLAG))
         val fade = Paint().apply {
-            shader = LinearGradient(0f, PHOTO_H * 0.45f, 0f, PHOTO_H.toFloat(), 0x00050505, 0xFF050505.toInt(), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, PHOTO_H * 0.45f, 0f, PHOTO_H.toFloat(), 0x0007060A, 0xFF07060A.toInt(), Shader.TileMode.CLAMP)
         }
         canvas.drawRect(0f, 0f, W.toFloat(), PHOTO_H.toFloat(), fade)
         y = PHOTO_H + 30f
     }
 
-    val gold = 0xFFC9A227.toInt()
+    val gold = 0xFF7B5BD6.toInt()
     val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = gold; textSize = 34f; typeface = Typeface.DEFAULT_BOLD; letterSpacing = 0.08f }
     canvas.drawText("ARGOS", 60f, y, label)
     // Número do dossiê em "máquina de escrever", ao lado do nome.
     val typewriter = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF8A8578.toInt(); textSize = 28f; typeface = Typeface.MONOSPACE; letterSpacing = 0.05f
+        color = 0xFF8A86A0.toInt(); textSize = 28f; typeface = Typeface.MONOSPACE; letterSpacing = 0.05f
     }
     canvas.drawText("DOSSIÊ Nº ${cluster.id.take(6).uppercase()}", 230f, y, typewriter)
     y += 40f
 
     val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFE8E2D0.toInt(); textSize = if (photo != null) 62f else 76f
+        color = 0xFFE7E3F0.toInt(); textSize = if (photo != null) 62f else 76f
         typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
     }
     val maxLines = if (photo != null) 6 else 9
@@ -118,7 +118,7 @@ private fun drawCard(cluster: Cluster, title: String, photo: Bitmap?): Bitmap {
     val date = runCatching {
         DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(ZoneId.systemDefault()).format(Instant.parse(cluster.updated))
     }.getOrDefault("")
-    val meta = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF8A8578.toInt(); textSize = 32f; typeface = Typeface.MONOSPACE }
+    val meta = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF8A86A0.toInt(); textSize = 32f; typeface = Typeface.MONOSPACE }
     canvas.drawText(
         "${cluster.source} · ${cluster.sourcesCount} ${if (cluster.sourcesCount == 1) "veículo" else "veículos"} · $date",
         60f, y, meta,
@@ -132,7 +132,7 @@ private fun drawCard(cluster: Cluster, title: String, photo: Bitmap?): Bitmap {
 
 /** Carimbo vermelho-sangue inclinado, com moldura dupla, estilo documento secreto. */
 fun drawStamp(canvas: Canvas, title: String, subtitle: String, cx: Float, cy: Float, angle: Float) {
-    val red = 0xCCB3122E.toInt()
+    val red = 0xCCD6337F.toInt()
     val big = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = red; textSize = 46f; typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
         letterSpacing = 0.12f; textAlign = Paint.Align.CENTER

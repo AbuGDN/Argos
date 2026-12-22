@@ -41,9 +41,9 @@ private val FIGURE_LABELS = mapOf("killed" to "Mortos", "injured" to "Feridos")
 /** Escala da paleta Argos: verde-musgo, ouro, cobre e vermelho-sangue. */
 fun tensionColor(level: String): Color = when (level) {
     "crítica" -> Alert
-    "alta" -> Color(0xFFC8662B)
+    "alta" -> Color(0xFFB0479E)
     "moderada" -> Accent
-    else -> Color(0xFF6E8B6A)
+    else -> Color(0xFF6C6A8E)
 }
 
 @Composable
