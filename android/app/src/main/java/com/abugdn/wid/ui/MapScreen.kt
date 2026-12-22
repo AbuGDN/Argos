@@ -72,7 +72,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import com.abugdn.wid.data.BASES
 import com.abugdn.wid.data.BASE_COLORS
 import com.abugdn.wid.data.BASE_FLAGS
@@ -304,7 +303,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
         sheetContent = {
             Column(
                 Modifier.fillMaxWidth().fillMaxHeight(0.72f)
-                    .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), tint = 0.62f),
+                    .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), tint = if (satellite) 0.74f else 0.44f),
             ) {
                 Box(
                     Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 6.dp).size(width = 36.dp, height = 4.dp)
@@ -357,7 +356,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                                     )
                                 }
                                 Text(
-                                    if (front == null) "Carregando o desenho da frente…" else "Vermelho: ocupado pela Rússia; cinza: situação incerta (DeepStateMap).",
+                                    if (front == null) "Carregando o desenho da frente…" else "Rosa: ocupado pela Rússia; cinza: situação incerta (DeepStateMap).",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -384,7 +383,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     item {
                         Text(
                             "Bases estrangeiras mais citadas nas guerras que o Argos acompanha, de fontes abertas (até 2025). " +
-                                "Posições aproximadas. Ouro: EUA; osso: Rússia; azul: China; verde: França e Reino Unido; bronze: Turquia.",
+                                "Posições aproximadas. Roxo: EUA; branco: Rússia; azul: China; cinza: França e Reino Unido; bronze: Turquia.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp),
@@ -438,7 +437,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     item {
                         Text(
                             "Navios por dia nos estreitos, média da última semana (IMF PortWatch, dados de satélite dos navios). " +
-                                "Vermelho: menos de 75% da média de 90 dias.",
+                                "Rosa: menos de 75% da média de 90 dias.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp),
@@ -486,7 +485,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     item {
                         Text(
                             "Sismos e explosões perto das zonas de guerra (Serviço Geológico dos EUA, USGS). " +
-                                "O tamanho do ícone cresce com a magnitude; vermelho: explosão registrada pelos sismógrafos.",
+                                "O tamanho do ícone cresce com a magnitude; rosa: explosão registrada pelos sismógrafos.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp),
@@ -530,7 +529,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     }
                     item {
                         Text(
-                            "Alcances aproximados, de fontes abertas (até 2025). Vermelho: ataque; ouro: defesa. " +
+                            "Alcances aproximados, de fontes abertas (até 2025). Rosa: ataque; roxo: defesa. " +
                                 "As posições das defesas são ilustrativas.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -776,17 +775,17 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                 androidx.compose.animation.AnimatedVisibility(layersOpen) {
                     androidx.compose.foundation.layout.FlowRow(
                         Modifier.padding(top = 8.dp).fillMaxWidth()
-                            .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(22.dp), tint = 0.55f)
+                            .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(22.dp), tint = if (satellite) 0.58f else 0.34f)
                             .padding(10.dp),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                     ) {
-                FilterChip(selected = satellite, onClick = { satellite = !satellite }, label = { IconText("🛰 Satélite") })
-                FilterChip(
+                GlassChip(selected = satellite, onClick = { satellite = !satellite }, label = { IconText("🛰 Satélite") })
+                GlassChip(
                     selected = byCity,
                     onClick = { byCity = !byCity },
                     label = { IconText("📍 Por cidade") },
                 )
-                FilterChip(
+                GlassChip(
                     selected = showBases,
                     onClick = {
                         showBases = !showBases
@@ -794,7 +793,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     },
                     label = { IconText("🪖 Bases") },
                 )
-                FilterChip(
+                GlassChip(
                     selected = showRanges,
                     onClick = {
                         showRanges = !showRanges
@@ -804,14 +803,14 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     label = { IconText("🎯 Alcances") },
                 )
                 if (fireZones.isNotEmpty()) {
-                    FilterChip(
+                    GlassChip(
                         selected = showFires,
                         onClick = { showFires = !showFires },
                         label = { IconText("🔥 Focos") },
                     )
                 }
                 if (militaryZones.isNotEmpty()) {
-                    FilterChip(
+                    GlassChip(
                         selected = showMilitary,
                         onClick = {
                             showMilitary = !showMilitary
@@ -821,7 +820,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     )
                 }
                 if (carriers.isNotEmpty()) {
-                    FilterChip(
+                    GlassChip(
                         selected = showCarriers,
                         onClick = {
                             showCarriers = !showCarriers
@@ -831,7 +830,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     )
                 }
                 if (straits.isNotEmpty()) {
-                    FilterChip(
+                    GlassChip(
                         selected = showStraits,
                         onClick = {
                             showStraits = !showStraits
@@ -841,7 +840,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     )
                 }
                 if (disasters.isNotEmpty()) {
-                    FilterChip(
+                    GlassChip(
                         selected = showDisasters,
                         onClick = {
                             showDisasters = !showDisasters
@@ -851,14 +850,14 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     )
                 }
                 if (quakes.isNotEmpty()) {
-                    FilterChip(
+                    GlassChip(
                         selected = showQuakes,
                         onClick = { showQuakes = !showQuakes },
                         label = { IconText("🌋 Sismos") },
                     )
                 }
                 if (radar?.frontline != null) {
-                    FilterChip(
+                    GlassChip(
                         selected = showFront,
                         onClick = {
                             showFront = !showFront
@@ -1222,8 +1221,8 @@ private fun MapGlassButton(
 ) {
     Box(
         Modifier.size(44.dp)
-            .glass(glass, androidx.compose.foundation.shape.CircleShape, tint = if (selected) 0.2f else 0.40f)
-            .background(if (selected) AccentDeep.copy(alpha = 0.55f) else androidx.compose.ui.graphics.Color.Transparent)
+            .glass(glass, androidx.compose.foundation.shape.CircleShape, tint = 0.24f)
+            .glassVolume(androidx.compose.foundation.shape.CircleShape, strong = selected)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

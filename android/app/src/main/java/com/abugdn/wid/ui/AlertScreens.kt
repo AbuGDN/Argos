@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -90,7 +89,7 @@ fun SirensScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Sirenes em Israel", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -201,7 +200,7 @@ fun DeadlinesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Ultimatos e prazos", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->

@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.remember
@@ -45,15 +44,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -118,12 +114,12 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
             TopAppBar(
                 title = { Text(cluster.source, modifier = Modifier.clickable { profileOf = cluster.source }) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    GlassIconButton(onClick = onBack) {
                         Icon(Ph.ArrowBack, contentDescription = "Voltar")
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
+                    GlassIconButton(onClick = {
                         if (!isFollowed) stamp = (stamp.first + 1) to "SEGUINDO"
                         repo.toggleFollow(cluster)
                     }) {
@@ -133,7 +129,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                             tint = if (isFollowed) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(onClick = {
+                    GlassIconButton(onClick = {
                         if (!isSaved) stamp = (stamp.first + 1) to "ARQUIVADO"
                         repo.toggleSaved(cluster)
                     }) {
@@ -146,7 +142,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                     Box {
                         var shareMenu by remember { mutableStateOf(false) }
                         val scope = rememberCoroutineScope()
-                        IconButton(onClick = { shareMenu = true }) {
+                        GlassIconButton(onClick = { shareMenu = true }) {
                             Icon(Ph.Share, contentDescription = "Compartilhar")
                         }
                         DropdownMenu(expanded = shareMenu, onDismissRequest = { shareMenu = false }) {
@@ -256,7 +252,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                         if (isSaved) SavedMetaSection(cluster.id)
                         Spacer(Modifier.height(16.dp))
                         ArticleText(cluster, textState, showOriginal) { showOriginal = !showOriginal }
-                        OutlinedButton(onClick = { openUrl(context, cluster.url) }, modifier = Modifier.padding(vertical = 8.dp)) {
+                        GlassButton(onClick = { openUrl(context, cluster.url) }, modifier = Modifier.padding(vertical = 8.dp)) {
                             Text("Abrir no site (${cluster.source})")
                         }
                         if (coverageCount > 0 || cluster.sourcesCount > 1) {
@@ -375,7 +371,7 @@ private fun ContextChips(cluster: Cluster, onOpen: (String) -> Unit, onRegion: (
     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         actors.forEach { a ->
             val person = com.abugdn.wid.data.isPerson(a)
-            AssistChip(
+            GlassChip(
                 onClick = { openActor = a },
                 label = { Text(if (person) a.name else actorIcon(a) + a.name) },
                 leadingIcon = if (person) {
@@ -384,7 +380,7 @@ private fun ContextChips(cluster: Cluster, onOpen: (String) -> Unit, onRegion: (
             )
         }
         regions.forEach { tag ->
-            AssistChip(
+            GlassChip(
                 onClick = { onRegion(tag) },
                 label = { Text(TAG_LABELS[tag] ?: tag) },
                 leadingIcon = { RegionFlags(tag, height = 14.dp) },
@@ -494,7 +490,7 @@ private fun SavedMetaSection(id: String) {
                     if (folders.isNotEmpty()) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             folders.forEach { f ->
-                                FilterChip(selected = folder == f, onClick = { folder = if (folder == f) "" else f }, label = { Text(f) })
+                                GlassChip(selected = folder == f, onClick = { folder = if (folder == f) "" else f }, label = { Text(f) })
                             }
                         }
                     }
@@ -563,7 +559,7 @@ fun MissingScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Argos") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
+                    GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },

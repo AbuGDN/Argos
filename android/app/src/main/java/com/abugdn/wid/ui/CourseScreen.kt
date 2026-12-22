@@ -13,14 +13,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -72,7 +68,7 @@ fun CourseScreen(onBack: () -> Unit, initial: String? = null, onRegion: (String)
         topBar = {
             TopAppBar(
                 title = { Text("Curso rápido", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -122,7 +118,7 @@ private fun LessonView(lesson: Lesson, onClose: () -> Unit, onFinish: () -> Unit
         topBar = {
             TopAppBar(
                 title = { Text(lesson.title, fontWeight = FontWeight.Bold, maxLines = 1) },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onClose) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -146,12 +142,12 @@ private fun LessonView(lesson: Lesson, onClose: () -> Unit, onFinish: () -> Unit
             if (last && lesson.tags.isNotEmpty()) {
                 Text("Acompanhe no Argos:", style = MaterialTheme.typography.labelMedium, color = Accent, modifier = Modifier.padding(bottom = 6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    lesson.tags.forEach { tag -> AssistChip(onClick = { onRegion(tag) }, label = { Text(TAG_LABELS[tag] ?: tag) }) }
+                    lesson.tags.forEach { tag -> GlassChip(onClick = { onRegion(tag) }, label = { Text(TAG_LABELS[tag] ?: tag) }) }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { if (page > 0) page-- else onClose() }) { Text(if (page > 0) "Voltar" else "Sair") }
-                Button(onClick = { if (last) onFinish() else page++ }) { Text(if (last) "Concluir ✓" else "Próxima") }
+                GlassButton(onClick = { if (page > 0) page-- else onClose() }) { Text(if (page > 0) "Voltar" else "Sair") }
+                GlassButton(primary = true, onClick = { if (last) onFinish() else page++ }) { Text(if (last) "Concluir ✓" else "Próxima") }
             }
         }
     }

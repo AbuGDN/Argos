@@ -13,11 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -107,7 +104,7 @@ fun ScaleScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("E se fosse no Brasil?", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -116,7 +113,7 @@ fun ScaleScreen(onBack: () -> Unit) {
                 Text("CIDADE", style = MaterialTheme.typography.labelMedium, color = Accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 4.dp))
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(BR_CITIES.indices.toList()) { i ->
-                        FilterChip(
+                        GlassChip(
                             selected = custom == null && i == cityIndex,
                             onClick = { custom = null; cityIndex = i },
                             label = { Text(BR_CITIES[i].name) },
@@ -126,7 +123,7 @@ fun ScaleScreen(onBack: () -> Unit) {
                 Text("COMPARAR COM", style = MaterialTheme.typography.labelMedium, color = Accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(shapes, key = { it.id }) { s ->
-                        FilterChip(selected = s.id == shape.id, onClick = { shapeId = s.id }, label = { Text(s.label) })
+                        GlassChip(selected = s.id == shape.id, onClick = { shapeId = s.id }, label = { Text(s.label) })
                     }
                 }
             }
@@ -138,7 +135,7 @@ fun ScaleScreen(onBack: () -> Unit) {
             }
             item {
                 Column(Modifier.padding(16.dp, 8.dp)) {
-                    OutlinedButton(onClick = {
+                    GlassButton(onClick = {
                         val c = map.mapCenter
                         custom = c.latitude to c.longitude
                     }) { IconText("📍 Centralizar no meio do mapa") }

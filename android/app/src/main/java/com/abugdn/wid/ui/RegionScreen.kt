@@ -16,7 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -72,7 +71,7 @@ fun RegionScreen(tag: String, onBack: () -> Unit, onOpen: (String) -> Unit, onRo
             TopAppBar(
                 title = { Text(label, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
+                    GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },
@@ -106,12 +105,12 @@ fun RegionScreen(tag: String, onBack: () -> Unit, onOpen: (String) -> Unit, onRo
                         Modifier.padding(top = 12.dp),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                     ) {
-                        androidx.compose.material3.AssistChip(onClick = { onRoute("map:at:$tag") }, label = { IconText("🗺 Ver no mapa") })
-                        androidx.compose.material3.AssistChip(onClick = { onRoute("radar:0") }, label = { IconText("📡 Radar") })
+                        GlassChip(onClick = { onRoute("map:at:$tag") }, label = { IconText("🗺 Ver no mapa") })
+                        GlassChip(onClick = { onRoute("radar:0") }, label = { IconText("📡 Radar") })
                         if (tag == "ucrania_russia") {
-                            androidx.compose.material3.AssistChip(onClick = { onRoute("map:frontline") }, label = { Text("🇺🇦 Linha de frente") })
+                            GlassChip(onClick = { onRoute("map:frontline") }, label = { Text("🇺🇦 Linha de frente") })
                         }
-                        androidx.compose.material3.AssistChip(onClick = { onRoute("map:trend") }, label = { IconText("📊 Tendência") })
+                        GlassChip(onClick = { onRoute("map:trend") }, label = { IconText("📊 Tendência") })
                     }
                     TruceCards(tag)
                     RegionRadarCard(tag)

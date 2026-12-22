@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -49,7 +48,7 @@ fun ContradictionsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Contradições ao vivo", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -216,7 +215,7 @@ fun MethodScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Como sabemos?", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->

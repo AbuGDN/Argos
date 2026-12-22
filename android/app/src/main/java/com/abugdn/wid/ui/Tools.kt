@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -167,7 +166,7 @@ fun ToolsScreen(onBack: () -> Unit, onRoute: (String) -> Unit) {
             TopAppBar(
                 title = { Text("Ferramentas", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
+                    GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },
@@ -218,7 +217,7 @@ fun ToolsScreen(onBack: () -> Unit, onRoute: (String) -> Unit) {
             item {
                 FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TAG_LABELS.forEach { (tag, label) ->
-                        AssistChip(
+                        GlassChip(
                             onClick = { onRoute("region:$tag") },
                             label = { Text(label) },
                             leadingIcon = { RegionFlags(tag, height = 14.dp) },

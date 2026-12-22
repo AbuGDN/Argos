@@ -18,17 +18,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -117,7 +113,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(current?.let { "${it.icon} ${it.title}" } ?: "Ajustes") },
                 navigationIcon = {
-                    IconButton(onClick = { if (page != null) page = null else onBack() }) {
+                    GlassIconButton(onClick = { if (page != null) page = null else onBack() }) {
                         Icon(Ph.ArrowBack, contentDescription = "Voltar")
                     }
                 },
@@ -209,7 +205,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         TAG_LABELS.forEach { (tag, label) ->
-                            FilterChip(
+                            GlassChip(
                                 selected = tag in s.regions,
                                 onClick = {
                                     update { st -> st.copy(regions = if (tag in st.regions) st.regions - tag else st.regions + tag) }
@@ -247,7 +243,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     if (s.watchWords.isNotEmpty()) {
                         FlowRow(modifier = Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             s.watchWords.sorted().forEach { word ->
-                                InputChip(
+                                GlassChip(
                                     selected = true,
                                     onClick = { update { st -> st.copy(watchWords = st.watchWords - word) } },
                                     label = { Text(word) },
@@ -271,7 +267,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         sources.forEach { name ->
                             val preferred = name in s.preferredSources
                             val hidden = name in s.hiddenSources
-                            FilterChip(
+                            GlassChip(
                                 selected = preferred || hidden,
                                 onClick = {
                                     update { st ->
@@ -367,9 +363,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
                 "widgets" -> {
                     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { pin { requestPinGlanceAppWidget(TopWidgetReceiver::class.java) } }) { Text("Principal do dia") }
-                        OutlinedButton(onClick = { pin { requestPinGlanceAppWidget(CompactWidgetReceiver::class.java) } }) { Text("Compacto 4×1") }
-                        OutlinedButton(onClick = { pin { requestPinGlanceAppWidget(RegionWidgetReceiver::class.java) } }) { Text("Por região") }
+                        GlassButton(onClick = { pin { requestPinGlanceAppWidget(TopWidgetReceiver::class.java) } }) { Text("Principal do dia") }
+                        GlassButton(onClick = { pin { requestPinGlanceAppWidget(CompactWidgetReceiver::class.java) } }) { Text("Compacto 4×1") }
+                        GlassButton(onClick = { pin { requestPinGlanceAppWidget(RegionWidgetReceiver::class.java) } }) { Text("Por região") }
                     }
                     Text(
                         "O widget por região começa em Israel. Para trocar, segure o widget na tela inicial e escolha \"Configurar\" (ou adicione pela lista de widgets, que já pergunta a região).",
@@ -383,7 +379,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     val updater = context.repository.updater
                     var checkMsg by remember { mutableStateOf<String?>(null) }
                     Text("Instalada: ${updater.installedName}", modifier = Modifier.padding(horizontal = 16.dp))
-                    OutlinedButton(
+                    GlassButton(
                         onClick = {
                             scope.launch {
                                 checkMsg = "Procurando…"
@@ -506,7 +502,7 @@ private fun Toggle(title: String, subtitle: String, checked: Boolean, onChange: 
 private fun <T> Chips(options: List<T>, selected: (T) -> Boolean, label: (T) -> String, onSelect: (T) -> Unit) {
     FlowRow(modifier = Modifier.padding(16.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
-            FilterChip(selected = selected(option), onClick = { onSelect(option) }, label = { Text(label(option)) })
+            GlassChip(selected = selected(option), onClick = { onSelect(option) }, label = { Text(label(option)) })
         }
     }
 }

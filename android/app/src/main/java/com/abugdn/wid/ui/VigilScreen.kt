@@ -13,10 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -59,7 +57,7 @@ fun VigilScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onRegion: (String)
             TopAppBar(
                 title = { Text("Registro de vigília", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
+                    GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },
@@ -76,10 +74,10 @@ fun VigilScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onRegion: (String)
             }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { FilterChip(selected = kind == null, onClick = { kind = null }, label = { Text("Todos (${log.size})") }) }
+                    item { GlassChip(selected = kind == null, onClick = { kind = null }, label = { Text("Todos (${log.size})") }) }
                     items(VIGIL_KINDS.entries.toList()) { (k, label) ->
                         val n = log.count { it.kind == k }
-                        FilterChip(selected = kind == k, onClick = { kind = if (kind == k) null else k }, label = { Text("$label ($n)") })
+                        GlassChip(selected = kind == k, onClick = { kind = if (kind == k) null else k }, label = { Text("$label ($n)") })
                     }
                 }
             }

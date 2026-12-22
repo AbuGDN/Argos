@@ -26,7 +26,7 @@
             android:id="@+id/bubble_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta"
+            android:fontFamily="@font/plus_jakarta_700"
             android:maxEms="16"
             android:textColor="#7B5BD6"
             android:textSize="14sp"
@@ -39,7 +39,7 @@
             android:layout_marginTop="2dp"
             android:maxEms="16"
             android:textColor="#E7E3F0"
-            android:fontFamily="@font/inter"
+            android:fontFamily="@font/inter_400"
             android:textSize="12sp" />
 
         <TextView
@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             android:maxEms="16"
             android:textColor="#8A86A0"
-            android:fontFamily="@font/inter"
+            android:fontFamily="@font/inter_400"
             android:textSize="10sp"
             android:visibility="gone" />
     </LinearLayout>

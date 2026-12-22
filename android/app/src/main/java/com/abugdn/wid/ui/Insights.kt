@@ -341,7 +341,7 @@ fun TensionHistoryChart(values: List<Pair<String, Int>>, modifier: Modifier = Mo
         if (!compact) Row(Modifier.fillMaxWidth()) {
             Text(dayLabel(values.first().first), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(
-                "pico ${peak} · linha vermelha = crítica (75)",
+                "pico ${peak} · linha rosa = crítica (75)",
                 style = MaterialTheme.typography.labelSmall,
                 color = if (peak >= 75) Alert else MaterialTheme.colorScheme.onSurfaceVariant,
             )

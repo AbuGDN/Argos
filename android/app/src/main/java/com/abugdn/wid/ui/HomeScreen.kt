@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -34,12 +33,9 @@ import com.abugdn.wid.data.normalize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -136,7 +132,7 @@ fun HomeScreen(
             if (searchOpen) {
                 TopAppBar(
                     navigationIcon = {
-                        IconButton(onClick = { searchOpen = false; query = "" }) {
+                        GlassIconButton(onClick = { searchOpen = false; query = "" }) {
                             Icon(Ph.Close, contentDescription = "Fechar busca")
                         }
                     },
@@ -156,9 +152,9 @@ fun HomeScreen(
                 )
             } else {
                 TopAppBar(actions = {
-                    IconButton(onClick = { searchOpen = true }) { Icon(Ph.Search, contentDescription = "Buscar") }
-                    IconButton(onClick = { onRoute("tools") }) { Icon(Ph.Build, contentDescription = "Ferramentas") }
-                    IconButton(onClick = onSettings) { Icon(Ph.Settings, contentDescription = "Ajustes") }
+                    GlassIconButton(onClick = { searchOpen = true }) { Icon(Ph.Search, contentDescription = "Buscar") }
+                    GlassIconButton(onClick = { onRoute("tools") }) { Icon(Ph.Build, contentDescription = "Ferramentas") }
+                    GlassIconButton(onClick = onSettings) { Icon(Ph.Settings, contentDescription = "Ajustes") }
                 }, title = {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     ArgosEyeIcon(feed?.global?.level, Modifier.padding(end = 10.dp).clickable(onClick = onClock))
@@ -213,7 +209,7 @@ fun HomeScreen(
                 tag == null && !searching && !showRead && it.id !in readIds && "top" !in settings.homeHidden
             }
 
-            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalBarInset.current)) {
                 error?.let { item { Text(it, color = Accent, modifier = Modifier.padding(16.dp, 8.dp)) } }
                 item { UpdateBanner(Modifier.padding(16.dp, 8.dp)) }
                 if (data == null) {
@@ -280,17 +276,17 @@ fun HomeScreen(
                                         // "Temas" primeiro: no fim da fileira ficava fora da tela e ninguém via.
                                         if (topicsPresent.isNotEmpty()) {
                                             item {
-                                                androidx.compose.material3.AssistChip(
+                                                GlassChip(
                                                     onClick = { topicsOpen = true },
                                                     label = { IconText("🧩 Temas") },
                                                 )
                                             }
                                         }
                                         item {
-                                            FilterChip(selected = tag == null, onClick = { onTag(null) }, label = { Text("Tudo") })
+                                            GlassChip(selected = tag == null, onClick = { onTag(null) }, label = { Text("Tudo") })
                                         }
                                         items(tagsPresent) { key ->
-                                            FilterChip(
+                                            GlassChip(
                                                 selected = tag == key,
                                                 onClick = { onTag(if (tag == key) null else key) },
                                                 label = { Text(TAG_LABELS.getValue(key)) },
@@ -370,7 +366,7 @@ private fun WidgetHint(onAdd: () -> Unit, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onAdd) { Text("Adicionar widget") }
+                GlassButton(onClick = onAdd) { Text("Adicionar widget") }
                 androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Agora não") }
             }
         }

@@ -29,12 +29,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -93,7 +90,7 @@ internal fun SimpleScaffold(title: String, onBack: () -> Unit, content: @Composa
         topBar = {
             TopAppBar(
                 title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
         content = content,
@@ -350,7 +347,7 @@ fun VerifyImageScreen(initial: String, onBack: () -> Unit) {
                                 TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) { Text("Abrir no $label") }
                             }
                         } else {
-                            OutlinedButton(onClick = { openLensWithImage() }, modifier = Modifier.fillMaxWidth()) { Text("Buscar no Google Lens") }
+                            GlassButton(onClick = { openLensWithImage() }, modifier = Modifier.fillMaxWidth()) { Text("Buscar no Google Lens") }
                             Text(
                                 "Yandex e TinEye pedem que você envie o arquivo pelo site:",
                                 style = MaterialTheme.typography.labelSmall,
@@ -455,14 +452,14 @@ fun SatelliteScreen(initialCity: String, onBack: () -> Unit) {
     SimpleScaffold("Antes e depois por satélite", onBack) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 24.dp)) {
             item {
-                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) { IconText("📍 ${city.name} · trocar lugar") }
+                GlassButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) { IconText("📍 ${city.name} · trocar lugar") }
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(8.0 to "8 km", 20.0 to "20 km", 60.0 to "60 km", 250.0 to "250 km").forEach { (v, l) ->
-                        FilterChip(selected = km == v, onClick = { km = v; if (v >= 250 && layerIdx != 2) layerIdx = 2 }, label = { Text(l) })
+                        GlassChip(selected = km == v, onClick = { km = v; if (v >= 250 && layerIdx != 2) layerIdx = 2 }, label = { Text(l) })
                     }
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SatLayer.values().forEachIndexed { i, l -> FilterChip(selected = layerIdx == i, onClick = { layerIdx = i }, label = { Text(l.label) }) }
+                    SatLayer.values().forEachIndexed { i, l -> GlassChip(selected = layerIdx == i, onClick = { layerIdx = i }, label = { Text(l.label) }) }
                 }
             }
             item {
@@ -507,7 +504,7 @@ fun SatelliteScreen(initialCity: String, onBack: () -> Unit) {
                 DateStepper("Depois", a, onChange = { after = it.toString() }, max = today)
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(7L to "1 semana", 30L to "1 mês", 90L to "3 meses", 365L to "1 ano").forEach { (d, l) ->
-                        FilterChip(selected = b == a.minusDays(d), onClick = { before = a.minusDays(d).toString() }, label = { Text("Antes: $l antes") })
+                        GlassChip(selected = b == a.minusDays(d), onClick = { before = a.minusDays(d).toString() }, label = { Text("Antes: $l antes") })
                     }
                 }
             }

@@ -23,7 +23,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TabRow
@@ -135,7 +134,7 @@ fun RadarScreen(onOpen: (String) -> Unit, onRegion: (String) -> Unit, tab: Int =
                     if (loading) {
                         CircularProgressIndicator(Modifier.padding(12.dp).width(20.dp).height(20.dp), strokeWidth = 2.dp)
                     } else {
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             loading = true
                             scope.launch { repo.refresh(); loading = false }
                         }) { Icon(Ph.Refresh, contentDescription = "Atualizar") }
@@ -153,7 +152,7 @@ fun RadarScreen(onOpen: (String) -> Unit, onRegion: (String) -> Unit, tab: Int =
             // Bolinha vermelha na categoria que tem alerta agora.
             ArgosTabs(RADAR_TABS, tab, onTab, dots = setOfNotNull(0.takeIf { sensorsAlert }, 3.takeIf { analysisAlert }))
             val data = radar
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp + LocalBarInset.current)) {
                 if (data == null) {
                     item { LoadingCards("Baixando o Radar: os dados chegam junto com as notícias. Se demorar, toque em atualizar.", count = 2) }
                 }

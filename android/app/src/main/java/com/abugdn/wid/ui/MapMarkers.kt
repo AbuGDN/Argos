@@ -46,7 +46,7 @@ internal object MapGlyphs {
     }
 
     /**
-     * Silhuetas do mapa: Material Symbols "flight" e "directions_boat" (Apache-2.0), caixa 0 -960 960 960.
+     * Silhuetas do mapa: Material Symbols "flight", "directions_boat" e "local_fire_department" (Apache-2.0), caixa 0 -960 960 960.
      * Ficaram fixas aqui quando os ícones do app passaram ao Phosphor (21/12/2026): o desenho e a escala
      * dos marcadores foram acertados para elas.
      */
@@ -217,13 +217,14 @@ internal object MapGlyphs {
 
     // --- Desastres (GDACS) -------------------------------------------------------------------
 
+    // Vermelho, laranja e verde de verdade: são os nomes oficiais dos níveis do GDACS, fora da paleta roxa de propósito.
     fun disasterColor(level: String): Int = when (level) {
-        "red" -> RED
-        "orange" -> 0xFFB0479E.toInt()
-        else -> 0xFF6C6A8E.toInt()
+        "red" -> 0xFFE5484D.toInt()
+        "orange" -> 0xFFE8914F.toInt()
+        else -> 0xFF7FB58A.toInt()
     }
 
-    private val flamePath by lazy { symbol("🔥") }
+    private val flamePath by lazy { symbol("M240-400q0 52 21 98.5t60 81.5q-1-5-1-9v-9q0-32 12-60t35-51l113-111 113 111q23 23 35 51t12 60v9q0 4-1 9 39-35 60-81.5t21-98.5q0-50-18.5-94.5T648-574q-20 13-42 19.5t-45 6.5q-62 0-107.5-41T401-690q-39 33-69 68.5t-50.5 72Q261-513 250.5-475T240-400Zm240 52-57 56q-11 11-17 25t-6 29q0 32 23.5 55t56.5 23q33 0 56.5-23t23.5-55q0-16-6-29.5T537-292l-57-56Zm0-492v132q0 34 23.5 57t57.5 23q18 0 33.5-7.5T622-658l18-22q74 42 117 117t43 163q0 134-93 227T480-80q-134 0-227-93t-93-227q0-129 86.5-245T480-840Z") }
 
     /**
      * Disco na cor do alerta (vermelho, laranja, verde) com o desenho do tipo: ondas de sismo,

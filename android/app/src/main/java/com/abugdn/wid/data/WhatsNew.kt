@@ -11,6 +11,18 @@ data class ChangelogEntry(val versionCode: Long, val items: List<String>)
 
 val CHANGELOG = listOf(
     ChangelogEntry(
+        49,
+        listOf(
+            "🎨 Visual novo: preto e roxo no lugar do dourado, cartões de vidro com cantos arredondados e barra de baixo flutuante. Os alertas agora são rosa. Vale no tema escuro; o AMOLED segue preto puro e o claro ganhou tons de lavanda.",
+            "💎 Botões de vidro com volume, que afundam ao toque, e mais transparência: as notícias passam borradas por trás da barra de baixo (Android 12 ou mais novo).",
+            "🔤 Letras novas em todo o app, mais fáceis de ler nas manchetes.",
+            "✨ Ícones redesenhados em todas as telas, com o mesmo traço.",
+            "🗺 Mapa em tela cheia: cada região é um ponto que brilha na cor da tensão, maior quanto mais notícias tiver. A lista fica numa gaveta: puxe para cima.",
+            "🧭 No mapa, as camadas (satélite, bases, focos, militares…) foram para o botão no canto de cima; ao lado dele fica a Tendência.",
+            "🔧 O relógio e os ícones do topo do celular não somem mais quando o celular está no modo claro e o Argos no escuro.",
+        ),
+    ),
+    ChangelogEntry(
         48,
         listOf(
             "🌍 Desastres no mundo: ciclones, terremotos, enchentes, vulcões, secas e incêndios florestais com o alerta da ONU (GDACS), no Radar → Sensores e numa camada nova do mapa.",

@@ -11,6 +11,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -19,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.abugdn.wid.R
 import com.abugdn.wid.data.ThemeMode
 
@@ -91,7 +94,7 @@ private val amoled = dark.copy(
 private val glassDark = dark.copy(
     background = Color.Transparent,
     surface = Color.Transparent,
-    surfaceVariant = Color(0x14FFFFFF),
+    surfaceVariant = Color(0x0DFFFFFF),
     surfaceContainer = Color(0xFF15131B),
     surfaceContainerLow = Color(0xFF110F16),
     surfaceContainerHigh = Color(0xFF1B1823),
@@ -120,23 +123,35 @@ private val light = lightColorScheme(
     error = Alert,
 )
 
-// Fontes embutidas (res/font, licença OFL em android/licencas-fontes): arquivos variáveis, um por família.
+// Fontes embutidas (res/font, licença OFL em android/licencas-fontes). Um arquivo por peso, gerado por
+// backend/tools/gerar_fontes.py: com arquivo variável os títulos às vezes saíam finos (peso não aplicado).
+// Só a Source Serif, do modo de leitura, continua variável.
 @OptIn(ExperimentalTextApi::class)
 private fun variable(res: Int, vararg weights: Int) = FontFamily(
     weights.map { w -> Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w))) },
 )
 
 /** Texto corrido: Inter. */
-val ArgosSans = variable(R.font.inter, 400, 500, 600, 700)
+val ArgosSans = FontFamily(
+    Font(R.font.inter_400, FontWeight.Normal),
+    Font(R.font.inter_500, FontWeight.Medium),
+    Font(R.font.inter_600, FontWeight.SemiBold),
+    Font(R.font.inter_700, FontWeight.Bold),
+)
 
 /** Títulos e manchetes: Source Serif 4 (serifa de leitura, mais leve que a serifa do sistema). */
 val ArgosSerif = variable(R.font.source_serif, 400, 500, 600, 700)
 
 /** Títulos, manchetes e nomes de tela: Plus Jakarta Sans (a mais vista em interfaces de vidro). */
-val ArgosTitle = variable(R.font.plus_jakarta, 500, 600, 700, 800)
+val ArgosTitle = FontFamily(
+    Font(R.font.plus_jakarta_500, FontWeight.Medium),
+    Font(R.font.plus_jakarta_600, FontWeight.SemiBold),
+    Font(R.font.plus_jakarta_700, FontWeight.Bold),
+    Font(R.font.plus_jakarta_800, FontWeight.ExtraBold),
+)
 
 /** Só a marca "ARGOS": Cinzel, letras romanas de inscrição. */
-val ArgosLogo = variable(R.font.cinzel, 600, 700)
+val ArgosLogo = FontFamily(Font(R.font.cinzel_600, FontWeight.SemiBold), Font(R.font.cinzel_700, FontWeight.Bold))
 
 /** Títulos e rótulos em Plus Jakarta Sans, texto corrido em Inter. */
 private fun argosTypography(): Typography {
@@ -180,12 +195,28 @@ fun WidTheme(mode: ThemeMode = ThemeMode.DARK, textScale: Float = 1f, content: @
         ThemeMode.LIGHT -> light
         ThemeMode.SYSTEM -> if (systemDark) glassDark else light
     }
+    // Relógio e ícones do topo do celular seguem o tema do app, não o do sistema (celular no claro com o
+    // Argos no escuro deixava tudo preto sobre preto).
+    val view = LocalView.current
+    val window = (view.context as? android.app.Activity)?.window
+    val lightBars = scheme === light
+    if (window != null) SideEffect {
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = lightBars
+            isAppearanceLightNavigationBars = lightBars
+        }
+    }
     // Tamanho do texto dos Ajustes, aplicado por cima da escala de fonte do sistema.
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
         CompositionLocalProvider(LocalGlassUi provides glass) {
             MaterialTheme(colorScheme = scheme, typography = argosTypography(), shapes = ArgosShapes) {
-                if (glass) ArgosBackdrop(content) else content()
+                // O conteúdo fica sempre no mesmo lugar da árvore: com "if (glass) Fundo { content() } else content()",
+                // trocar de tema recriava o app inteiro (fechava os Ajustes e reabria as Novidades).
+                Box(Modifier.fillMaxSize()) {
+                    if (glass) ArgosBackdrop()
+                    content()
+                }
             }
         }
     }
@@ -203,27 +234,29 @@ private val ArgosShapes = Shapes(
 /** Verdadeiro quando o tema atual é o de vidro (cartões translúcidos sobre o [ArgosBackdrop]). */
 val LocalGlassUi = staticCompositionLocalOf { false }
 
+/** Altura da barra de abas: as listas das abas passam por trás dela e somam isto ao espaço do fim. */
+val LocalBarInset = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
 /**
- * Fundo do tema de vidro: preto com dois brilhos difusos só da paleta (violeta no alto, roxo
- * profundo embaixo). Fica numa camada própria (graphicsLayer) desenhada uma vez: sem isso, a faixa
+ * Fundo do tema de vidro: preto com brilhos difusos só da paleta (violeta no alto, orquídea
+ * à direita, roxo profundo embaixo): sem luz atrás, vidro translúcido parece cinza chapado. Fica numa camada própria (graphicsLayer) desenhada uma vez: sem isso, a faixa
  * "AO VIVO" que se move fazia o fundo inteiro ser redesenhado a cada quadro e o app travava.
  */
 @androidx.compose.runtime.Composable
-private fun ArgosBackdrop(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier.fillMaxSize().graphicsLayer().drawWithCache {
-                fun glow(color: Color, x: Float, y: Float, r: Float) =
-                    Brush.radialGradient(listOf(color, Color.Transparent), center = Offset(size.width * x, size.height * y), radius = size.width * r)
-                val gold = glow(AccentDeep.copy(alpha = 0.55f), 0.15f, 0.04f, 1.0f)
-                val deep = glow(Color(0xFF3A2373).copy(alpha = 0.30f), 0.92f, 0.86f, 1.15f)
-                onDrawBehind {
-                    drawRect(Color(0xFF08070C))
-                    drawRect(gold)
-                    drawRect(deep)
-                }
-            },
-        )
-        content()
-    }
+private fun ArgosBackdrop() {
+    Box(
+        Modifier.fillMaxSize().graphicsLayer().drawWithCache {
+            fun glow(color: Color, x: Float, y: Float, r: Float) =
+                Brush.radialGradient(listOf(color, Color.Transparent), center = Offset(size.width * x, size.height * y), radius = size.width * r)
+            val top = glow(Color(0xFF5A38C4).copy(alpha = 0.62f), 0.12f, 0.05f, 1.0f)
+            val side = glow(Color(0xFF8A3A86).copy(alpha = 0.34f), 1.05f, 0.42f, 0.75f)
+            val deep = glow(Color(0xFF4A2D96).copy(alpha = 0.55f), 0.10f, 0.92f, 1.05f)
+            onDrawBehind {
+                drawRect(Color(0xFF08070C))
+                drawRect(top)
+                drawRect(side)
+                drawRect(deep)
+            }
+        },
+    )
 }

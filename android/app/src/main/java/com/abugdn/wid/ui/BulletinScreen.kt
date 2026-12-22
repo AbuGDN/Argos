@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -64,12 +63,12 @@ fun BulletinScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Boletim semanal", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
+                    GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
                 actions = {
                     val image = bitmap
                     if (image != null) {
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             scope.launch { shareBitmap(context, image, "argos-boletim-${LocalDate.now()}", "Boletim semanal do Argos") }
                         }) { Icon(Ph.Share, contentDescription = "Compartilhar") }
                     }

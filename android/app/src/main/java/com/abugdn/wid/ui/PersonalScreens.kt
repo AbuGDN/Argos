@@ -16,11 +16,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -78,7 +75,7 @@ fun DossiersTab(onOpen: (String) -> Unit) {
         repo.createDossier(title, terms)
         creating = false
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 16.dp + LocalBarInset.current)) {
         item {
             Text(
                 "Um dossiê acompanha um assunto: a cada sincronização o Argos junta as notícias novas que citam os termos " +
@@ -86,7 +83,7 @@ fun DossiersTab(onOpen: (String) -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FilledTonalButton(onClick = { creating = true }, modifier = Modifier.padding(vertical = 12.dp)) { Text("＋ Novo dossiê") }
+            GlassButton(onClick = { creating = true }, modifier = Modifier.padding(vertical = 12.dp)) { Text("＋ Novo dossiê") }
         }
         if (dossiers.isEmpty()) {
             item { Text("Nenhum dossiê ainda. Exemplos: “Programa nuclear do Irã” (Irã, nuclear, Fordow, urânio), “Reféns” (reféns, hostages).", style = MaterialTheme.typography.bodyMedium) }
@@ -140,7 +137,7 @@ private fun DossierDetail(d: Dossier, onBack: () -> Unit, onOpen: (String) -> Un
     }
     // Agrupa a linha do tempo por dia.
     val byDay = d.entries.groupBy { dayOf(it.time) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 16.dp + LocalBarInset.current)) {
         item {
             TextButton(onClick = onBack) { Text("← Dossiês") }
             Text("🗂 ${d.title}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -253,7 +250,7 @@ fun PredictionsTab() {
     val done = predictions.filter { it.hit != null }.sortedByDescending { it.deadline }
     val s = score(predictions)
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 16.dp + LocalBarInset.current)) {
         item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
@@ -300,7 +297,7 @@ fun PredictionsTab() {
                     }
                 }
             }
-            FilledTonalButton(onClick = { adding = true }, modifier = Modifier.padding(vertical = 12.dp)) { Text("＋ Nova previsão") }
+            GlassButton(onClick = { adding = true }, modifier = Modifier.padding(vertical = 12.dp)) { Text("＋ Nova previsão") }
         }
         if (due.isNotEmpty()) {
             item { SectionLabel("PARA CONFERIR AGORA", alert = true) }
@@ -345,8 +342,8 @@ private fun PredictionRow(p: Prediction, askResult: Boolean) {
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (askResult) {
-                OutlinedButton(onClick = { repo.resolvePrediction(p.id, true) }, modifier = Modifier.padding(end = 8.dp)) { Text("Acertei") }
-                OutlinedButton(onClick = { repo.resolvePrediction(p.id, false) }, modifier = Modifier.padding(end = 8.dp)) { Text("Errei") }
+                GlassButton(onClick = { repo.resolvePrediction(p.id, true) }, modifier = Modifier.padding(end = 8.dp)) { Text("Acertei") }
+                GlassButton(onClick = { repo.resolvePrediction(p.id, false) }, modifier = Modifier.padding(end = 8.dp)) { Text("Errei") }
             } else if (p.hit != null) {
                 TextButton(onClick = { repo.resolvePrediction(p.id, null) }) { Text("Reabrir") }
             }
@@ -379,7 +376,7 @@ private fun PredictionDialog(onDismiss: () -> Unit, onSave: (String, LocalDate, 
                 Text("Até quando", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DEADLINES.forEach { (label, d) ->
-                        FilterChip(selected = days == d, onClick = { days = d }, label = { Text(label) })
+                        GlassChip(selected = days == d, onClick = { days = d }, label = { Text(label) })
                     }
                 }
                 Text(

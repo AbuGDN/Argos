@@ -22,9 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -75,7 +73,7 @@ private val GREEN = Color(0xFF6C6A8E)
 private fun BackBar(title: String, onBack: () -> Unit) {
     TopAppBar(
         title = { Text(title, fontWeight = FontWeight.Bold) },
-        navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+        navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
     )
 }
 
@@ -87,7 +85,7 @@ private fun Hint(text: String) {
 @Composable
 private fun RegionChips(selected: String, onSelect: (String) -> Unit, only: Collection<String> = TAG_LABELS.keys) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(TAG_LABELS.keys.filter { it in only }) { t -> FilterChip(selected = t == selected, onClick = { onSelect(t) }, label = { Text(TAG_LABELS[t] ?: t) }) }
+        items(TAG_LABELS.keys.filter { it in only }) { t -> GlassChip(selected = t == selected, onClick = { onSelect(t) }, label = { Text(TAG_LABELS[t] ?: t) }) }
     }
 }
 
@@ -177,7 +175,7 @@ fun CompareScreen(onBack: () -> Unit, onRegion: (String) -> Unit) {
                     RegionChips(a, { a = it })
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                         listOf(1, 7, 14, 30).forEach { d ->
-                            FilterChip(selected = daysAgo == d, onClick = { daysAgo = d }, label = { Text(if (d == 1) "ontem" else "há $d dias") })
+                            GlassChip(selected = daysAgo == d, onClick = { daysAgo = d }, label = { Text(if (d == 1) "ontem" else "há $d dias") })
                         }
                     }
                 }

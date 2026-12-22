@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -50,7 +49,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, sub: Int, onSub: (Int) -> Unit) {
         Column(Modifier.padding(padding).fillMaxSize()) {
             androidx.compose.material3.ScrollableTabRow(selectedTabIndex = sub, edgePadding = 8.dp) {
                 LIBRARY_TABS.forEachIndexed { i, label ->
-                    Tab(selected = sub == i, onClick = { onSub(i) }, text = { Text(label) })
+                    Tab(selected = sub == i, onClick = { onSub(i) }, text = { IconText(label) })
                 }
             }
             when (sub) {
@@ -77,7 +76,7 @@ private fun ReadTab(onOpen: (String) -> Unit) {
             .mapNotNull { e -> repo.cluster(e.id)?.let { e.day to it } }
             .groupBy({ it.first }, { it.second })
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + LocalBarInset.current)) {
         if (days.isEmpty()) {
             item {
                 Text(
@@ -124,7 +123,7 @@ private fun SavedNews(onOpen: (String) -> Unit) {
     }
 
     run {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + LocalBarInset.current)) {
             if (saved.isEmpty()) {
                 item { Text("Toque na ★ dentro de uma notícia para guardá-la aqui.", modifier = Modifier.padding(24.dp)) }
             }
@@ -134,13 +133,13 @@ private fun SavedNews(onOpen: (String) -> Unit) {
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        item { FilterChip(selected = folder == null, onClick = { folder = null }, label = { Text("Tudo") }) }
+                        item { GlassChip(selected = folder == null, onClick = { folder = null }, label = { Text("Tudo") }) }
                         items(folders) { f ->
-                            FilterChip(selected = folder == f, onClick = { folder = if (folder == f) null else f }, label = { IconText("📁 $f") })
+                            GlassChip(selected = folder == f, onClick = { folder = if (folder == f) null else f }, label = { IconText("📁 $f") })
                         }
                         if (hasLoose) {
                             item {
-                                FilterChip(
+                                GlassChip(
                                     selected = folder == NO_FOLDER,
                                     onClick = { folder = if (folder == NO_FOLDER) null else NO_FOLDER },
                                     label = { Text("Sem pasta") },

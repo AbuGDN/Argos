@@ -50,7 +50,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.haze
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abugdn.wid.repository
 import com.abugdn.wid.sync.SyncWorker
@@ -266,6 +269,9 @@ private fun App(
     val reduceMotion = LocalReduceMotion.current
     var splash by rememberSaveable { mutableStateOf(!reduceMotion) }
 
+    // As abas passam por trás da barra de baixo, borradas. O mapa não: ele já tem o próprio borrão e gaveta.
+    val barHaze = remember { dev.chrisbanes.haze.HazeState() }
+    val glassUi = LocalGlassUi.current
     Box {
     Scaffold(
         bottomBar = {
@@ -273,10 +279,19 @@ private fun App(
             if (openCluster == null && !overlay) {
                 // Pílula de vidro flutuando sobre o fundo; nos temas AMOLED e claro, pílula opaca.
                 val pill = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+                val fade = if (glassUi) Color(0xFF100B1E) else MaterialTheme.colorScheme.background
                 Box(
-                    Modifier.navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp)
-                        .clip(pill)
-                        .background(if (LocalGlassUi.current) Color(0x1AFFFFFF) else MaterialTheme.colorScheme.surfaceContainer)
+                    // Sombra que apaga a lista abaixo da pílula: sem ela o texto reaparecia nítido na beirada da tela.
+                    Modifier.background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            if (tab != Tab.MAP) listOf(fade.copy(alpha = 0f), fade.copy(alpha = 0.7f), fade.copy(alpha = 0.96f))
+                            else listOf(Color.Transparent, Color.Transparent),
+                        ),
+                    ).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp)
+                        .then(
+                            if (glassUi) Modifier.glass(barHaze, pill, tint = 0.30f, base = Color(0xFF1A1230))
+                            else Modifier.clip(pill).background(MaterialTheme.colorScheme.surfaceContainer),
+                        )
                         .salaFrame(pill),
                 ) {
                 NavigationBar(
@@ -289,7 +304,15 @@ private fun App(
                             selected = tab == t,
                             onClick = { tab = t },
                             icon = { Icon(t.icon, contentDescription = null) },
-                            label = { Text(t.label.uppercase(), style = salaLabel()) },
+                            // Descrição no rótulo (a barra ignora a do ícone): leitor de tela e teste de
+                            // fumaça leem "Mapa", não "MAPA".
+                            label = {
+                                Text(
+                                    t.label.uppercase(),
+                                    style = salaLabel(),
+                                    modifier = Modifier.semantics { contentDescription = t.label },
+                                )
+                            },
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                                 selectedIconColor = Accent,
                                 selectedTextColor = Accent,
@@ -312,7 +335,13 @@ private fun App(
         }
         // O "dia em 1 minuto" ocupa a tela inteira, inclusive atrás da barra de navegação.
         CompositionLocalProvider(LocalOpenMap provides openMap, LocalGo provides { r: String -> go(r) }) {
-        Box(Modifier.padding(bottom = if (storyOpen) 0.dp else padding.calculateBottomPadding())) {
+        val onTabs = openCluster == null && !settingsOpen && !storyOpen && regionOpen == null && !missedOpen && !vigilOpen &&
+            !bulletinOpen && !clockOpen && !toolsOpen && page == null
+        val barInset = padding.calculateBottomPadding()
+        Box(
+            Modifier.padding(bottom = if (storyOpen || onTabs) 0.dp else barInset)
+                .then(if (glassUi && onTabs && tab != Tab.MAP) Modifier.haze(barHaze) else Modifier),
+        ) {
         // A notícia "abre" do cartão da lista: título e foto viajam até a tela da notícia.
         SharedTransitionLayout {
         AnimatedContent(
@@ -412,6 +441,7 @@ private fun App(
                         },
                         label = "aba",
                     ) { current ->
+                    CompositionLocalProvider(LocalBarInset provides barInset) {
                     when (current) {
                         Tab.HOME -> HomeScreen(
                             tag = tag,
@@ -424,7 +454,9 @@ private fun App(
                             onClock = { clockOpen = true },
                             onRoute = { go(it) },
                         )
-                        Tab.MAP -> MapScreen(onRegion = { regionOpen = it }, onOpen = { onOpenCluster(it) })
+                        Tab.MAP -> Box(Modifier.padding(bottom = barInset)) {
+                            MapScreen(onRegion = { regionOpen = it }, onOpen = { onOpenCluster(it) })
+                        }
                         Tab.RADAR -> RadarScreen(
                             onOpen = { onOpenCluster(it) },
                             onRegion = { regionOpen = it },
@@ -432,6 +464,7 @@ private fun App(
                             onTab = { radarTab = it },
                         )
                         Tab.LIBRARY -> LibraryScreen(onOpen = { onOpenCluster(it) }, sub = librarySub, onSub = { librarySub = it })
+                    }
                     }
                     }
                 }

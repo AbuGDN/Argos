@@ -6,19 +6,22 @@ para continuar o trabalho sem redescobrir tudo.
 ## Identidade
 
 - Nome **Argos** (o gigante de cem olhos), slogan "Cem olhos sobre a guerra". Visual "conspiracionista":
-  logo = olho no triângulo (Olho da Providência), paleta "Ordem" em `ui/Theme.kt`: preto `#050505`,
-  ouro antigo `Accent #C9A227`, osso `#E8E2D0`, cinza `#8A8578`, vermelho-sangue `Alert #B3122E`
-  **só** para alertas. Títulos em serifa. Tema escuro é o padrão.
+  logo = olho no triângulo (Olho da Providência), paleta roxa em `ui/Theme.kt` (desde a 1.0.49;
+  antes preto e ouro): preto `#07060A`, `Accent #9479EA` (texto e ícones), `AccentDeep #4B2FA0` (fundos), claro
+  `#E7E3F0`, cinza `#8A86A0`, fúcsia `Alert #D6337F` **só** para alertas. O dono não quer vermelho nem dourado.
+  Exceção: níveis de desastre do GDACS, em vermelho/laranja/verde por serem nomes oficiais. Títulos em Plus Jakarta
+  Sans. Tema escuro (vidro) é o padrão; AMOLED é preto puro e o claro, lavanda. O painel web, a página de download
+  e o carrossel continuam em preto e ouro.
 - O pacote `com.abugdn.wid`, a pasta `backend/wid` e `WID_VERSION_CODE` ficam com o nome antigo de
   propósito (mudar o applicationId quebraria as atualizações).
 - O repositório foi renomeado para **`AbuGDN/Argos`** (26/09/2026). App e página ainda têm `AbuGDN/WID`
   como segunda opção (o GitHub redireciona o nome antigo); pode ficar.
 - Página de download: **https://abugdn.github.io/Argos/** (GitHub Pages da branch `gh-pages`).
 
-## Onde estamos (12/11/2026)
+## Onde estamos (22/12/2026)
 
-- App na **versão 1.0.48** (versionCode = run_number do workflow "App Android"; a próxima entrada do
-  CHANGELOG é **49**). Branch padrão/base: `claude/adoring-hamilton-kr5stn` (ainda não virou `main`).
+- App na **versão 1.0.49** (versionCode = run_number do workflow "App Android"; a próxima entrada do
+  CHANGELOG é **50**). Branch padrão/base: `claude/adoring-hamilton-kr5stn` (ainda não virou `main`).
 - Fluxo usado nas sessões em nuvem: trabalho na branch `claude/app-information-suggestions-8g3ca9`
   (recriada a partir da base a cada rodada) → PR para a base → build "App Android" verde → merge com
   **`[skip ci]` no título do merge** (senão o merge gera uma segunda release igual). Mudanças só em
@@ -36,7 +39,8 @@ para continuar o trabalho sem redescobrir tudo.
   mais usadas/grupos recolhíveis, temas num botão da tela Hoje, carregamento sozinho na 1ª abertura);
   46 (nomes e siglas na tradução, fotos maiores); 47 (rework visual do mapa: ícones de avião no rumo,
   porta-aviões, navios dos estreitos, sismos, escudos das bases, legenda e balão escuro); 48 (desastres no
-  mundo pelo GDACS: cartão no Radar, camada do mapa, aviso de alerta vermelho — 1º assunto fora de guerra).
+  mundo pelo GDACS: cartão no Radar, camada do mapa, aviso de alerta vermelho — 1º assunto fora de guerra); 49 (visual novo:
+  roxo e vidro, fontes embutidas, ícones Phosphor duotone, mapa em tela cheia).
 - Pendências para o dono decidir: o cartão da imprensa (CPJ parado, ver abaixo) e atualizar `Arms.kt` para
   o SIPRI 2021–25. Features recusadas por falta de fonte (ver lista abaixo): mapa de eventos (ACLED/GDELT),
   NOTAMs, ciberataques (CFR parado em 2023), votos da Assembleia Geral (só placar, não provado).
@@ -170,7 +174,7 @@ android/app/src/main/java/com/abugdn/wid/
   ui/MapTiles.kt         fundo do mapa: Esri World_Dark_Gray_Base + camada de nomes World_Dark_Gray_Reference
                          (mesmos do painel web, sem chave) e satélite; `MapView.useArgosTiles()`. Crédito da Esri
                          visível (DARK_MAP_CREDIT). Não volte ao MAPNIK: claro e com nomes na língua local
-                         Na prévia (prototipo-sala-vidro): o cinza é tingido de roxo-noite no aparelho (paletteTint,
+                         Desde a 1.0.49 o cinza é tingido de roxo-noite no aparelho (paletteTint,
                          ColorMatrix no TilesOverlay e na camada de nomes; satélite fica natural). O MapScreen virou
                          tela cheia: pílula do título, botões de vidro (Tendência, camadas ≡ num FlowRow), legenda e
                          a lista numa gaveta (BottomSheetScaffold dentro de um Box com clipToBounds: sem ele a gaveta
@@ -178,9 +182,9 @@ android/app/src/main/java/com/abugdn/wid/
                          tensão (MapGlyphs.region + regionAnchorV), nome só nas 5 maiores e não colado noutra com nome
   ui/ArgosIcons.kt       emoji no começo de título de cartão (ArgosCard), botão, chip ou ferramenta vira ícone
                          (IconText/emojiIcon); desenhos em ArgosIconPaths.kt, GERADO por
-                         backend/tools/gerar_icones.py (Phosphor Icons 2.1.1 duotone, MIT, desde 21/12/2026 no ramo
-                         prototipo-sala-vidro; antes Material Symbols). Ícones da interface (barras, voltar, ⓘ, setas)
-                         no objeto Ph; as silhuetas de avião e navio do mapa ficaram fixas em MapMarkers.kt. Emoji novo como ícone:
+                         backend/tools/gerar_icones.py (Phosphor Icons 2.1.1 duotone, MIT, desde 21/12/2026;
+                         antes Material Symbols). Ícones da interface (barras, voltar, ⓘ, setas)
+                         no objeto Ph; as silhuetas de avião, navio e chama do mapa ficaram fixas em MapMarkers.kt. Emoji novo como ícone:
                          acrescente no gerador; sem desenho ele continua como emoji. O teste IconsAndRoutesTest
                          falha se uma ferramenta ficar sem ícone (bandeiras ficam como emoji de propósito)
   data/Course.kt         Curso rápido (lições); ui/CourseScreen.kt
@@ -206,8 +210,7 @@ android/app/src/main/java/com/abugdn/wid/
   ui/RadarScreen.kt      aba Radar: Sensores, Mercados, Números (+ Contexto no fim), Vozes (+ Análise no fim);
                          rotas antigas "radar:4"/"radar:5" passam por radarTabFor(); em Sensores os
                          cartões em alerta sobem e os calmos vêm recolhidos
-  ui/Sala.kt             visual "sala de situação + vidro" (ramo prototipo-sala-vidro, 21/12/2026, ainda não
-                         publicado): SalaShape (cantos 4 dp), salaFrame (moldura de 1 px), salaLabel (rótulo
+  ui/Sala.kt             visual "sala de situação + vidro" (1.0.49, 21/12/2026): CardShape (cantos 20 dp), salaFrame (moldura de 1 px), salaLabel (rótulo
                          espaçado), utcNow(); glass(state) = vidro com borrão (biblioteca Haze 1.1.1: as 1.5+
                          puxam Compose mais novo que o BOM). Vidro só onde há imagem atrás: camadas e legenda
                          do mapa (o MapView do osmdroid é borrado de verdade no Android 12+) e manchete da
@@ -217,8 +220,15 @@ android/app/src/main/java/com/abugdn/wid/
                          (camada própria: redesenhar a cada quadro travava), cartões translúcidos de 20 dp, barra de
                          baixo em pílula, fontes embutidas em res/font (Plus Jakarta Sans em títulos, rótulos e números; Inter no texto; Cinzel na marca;
                          Source Serif 4 só no modo de leitura com serifa; JetBrains Mono descartada pelo dono;
-                         OFL em android/licencas-fontes). Medido no emulador: ~1,7× o tempo de quadro do app atual;
-                         borrão de verdade só no mapa. Ícones de cartão em pastilha de vidro (GlassIcon); conjunto de ícones: Phosphor Duotone (escolha do dono)
+                         OFL em android/licencas-fontes). Medido no emulador com GPU (22/12/2026, contra a
+                         1.0.48): 27 ms por quadro parado (era 21) e 25-28 rolando (era 16-23), engasgos na mesma faixa. Borrão de
+                         verdade no mapa, na Principal do dia e na barra de baixo. Ícones de cartão em pastilha de vidro (GlassIcon); conjunto de ícones: Phosphor Duotone (escolha do dono)
+  ui/GlassButtons.kt     GlassChip, GlassButton (primary = ação principal) e GlassIconButton: botões de vidro com volume
+                         (Modifier.glassVolume: luz no alto, sombra embaixo) que afundam ao toque. Todo botão novo usa
+                         estes, não os do Material; em AMOLED e claro eles caem no componente comum. As abas (menos o
+                         Mapa) passam por trás da barra de baixo: a lista soma LocalBarInset ao espaço do fim
+  res/font               um arquivo por peso, gerado por backend/tools/gerar_fontes.py. Não volte a arquivo variável:
+                         dependendo da ordem da tela, a Plus Jakarta saía sem o peso (títulos finos)
   ui/Cards.kt            ArgosCard: cartão padrão (título, "fonte · atualizado há X", ⓘ com a explicação,
                          recolhível). Cartão novo usa ele; texto longo de fonte vai no `info`, não no corpo
   ui/Tools.kt            Ferramentas (TOOL_GROUPS) e painel da tela Hoje. Navegação por rotas em
@@ -347,7 +357,7 @@ web/                     página de download (index.html, icon.svg), status.html
   sem fazer nada. run.sh usa W/H de `wm size` (swipeup, tap relativo) e `tool "busca" "Nome"` para abrir
   ferramenta pela busca. Até 01/10/2026 o roteiro saía do app no passo 15 e as telas seguintes não eram
   testadas; verde do workflow não prova tela: confira as capturas (artefato "smoke").
-- **Prévia no PC** (ramo `prototipo-sala-vidro`): build debug = "Argos prévia" (`com.abugdn.wid.previa`), instala ao
+- **Prévia no PC**: build debug = "Argos prévia" (`com.abugdn.wid.previa`), instala ao
   lado do app real; `gradlew assembleDebug -Pemulador` inclui x86_64. Ferramentas e emulador desta máquina: capítulo
   `docs/modulos/argos.md` do ClaudeV3.
 - **Teste de fumaça sem publicar**: push que mexe em `android/` publica release em QUALQUER branch. Para testar

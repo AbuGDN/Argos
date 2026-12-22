@@ -30,6 +30,9 @@ private val iconCache = HashMap<String, ImageVector>()
 /** Ícone do emoji (sem o seletor de variação U+FE0F), ou null se não houver desenho. */
 fun emojiIcon(emoji: String): ImageVector? {
     val key = emoji.replace("️", "")
+    // Símbolos de texto que já têm desenho na interface.
+    if (key == "ℹ") return Ph.Info
+    if (key == "★" || key == "⭐") return Ph.Star
     iconCache[key]?.let { return it }
     val d = EMOJI_ICON_PATHS[key] ?: return null
     return duotone(key, EMOJI_ICON_BACK[key], d).also { iconCache[key] = it }

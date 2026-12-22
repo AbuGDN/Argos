@@ -15,10 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -61,7 +58,7 @@ fun RulesScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Regras de alerta", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -75,7 +72,7 @@ fun RulesScreen(onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
-                FilledTonalButton(onClick = { creating = true }) { Text("＋ Nova regra") }
+                GlassButton(onClick = { creating = true }) { Text("＋ Nova regra") }
             }
             if (rules.isEmpty()) {
                 item { Text("Nenhuma regra ainda.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 16.dp)) }
@@ -131,19 +128,19 @@ private fun RuleEditor(markets: List<Pair<String, String>>, onDismiss: () -> Uni
                 if (conditions.size < 3) {
                     Text("Adicionar condição:", style = MaterialTheme.typography.labelMedium, color = Accent, modifier = Modifier.padding(top = 10.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(RULE_KINDS.entries.toList()) { (k, label) -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(label) }) }
+                        items(RULE_KINDS.entries.toList()) { (k, label) -> GlassChip(selected = kind == k, onClick = { kind = k }, label = { Text(label) }) }
                     }
                     if (kind == "tensao" || kind == "radar") {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
-                            items(TAG_LABELS.entries.toList()) { (t, label) -> FilterChip(selected = region == t, onClick = { region = t }, label = { Text(label) }) }
+                            items(TAG_LABELS.entries.toList()) { (t, label) -> GlassChip(selected = region == t, onClick = { region = t }, label = { Text(label) }) }
                         }
                     }
                     if (kind == "mercado") {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
-                            items(markets) { (id, label) -> FilterChip(selected = market == id, onClick = { market = id }, label = { Text(label) }) }
+                            items(markets) { (id, label) -> GlassChip(selected = market == id, onClick = { market = id }, label = { Text(label) }) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
-                            listOf("acima", "abaixo").forEach { o -> FilterChip(selected = op == o, onClick = { op = o }, label = { Text(o) }) }
+                            listOf("acima", "abaixo").forEach { o -> GlassChip(selected = op == o, onClick = { op = o }, label = { Text(o) }) }
                         }
                     }
                     if (kind == "tensao" || kind == "mercado") {

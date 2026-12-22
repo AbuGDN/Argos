@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -206,11 +205,11 @@ fun MonthlyScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Boletim mensal", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { GlassIconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
                 actions = {
                     val image = bitmap
                     if (image != null) {
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             scope.launch { shareBitmap(context, image, "argos-mes-${LocalDate.now()}", "Boletim mensal do Argos") }
                         }) { Icon(Ph.Share, contentDescription = "Compartilhar") }
                     }

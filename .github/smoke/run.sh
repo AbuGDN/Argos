@@ -26,19 +26,22 @@ adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity
 sleep 45                      # primeira sincronização (feed + radar + tradução)
 shot 01-abertura
-tap "Fechar" 2; tap "Entendi" 3; tap "Depois" 2
+tap "Fechar" 2; tap "Entendi" 3; tap "Depois" 2; tap "Agora não" 2
+# A 1ª carga traduz o feed no aparelho e leva minutos no emulador: sem esperar, o mapa era testado vazio.
+for i in $(seq 1 36); do adb exec-out uiautomator dump /dev/tty | grep -q "PRINCIPAL DO DIA" && break; sleep 10; done
 shot 02-hoje
 tap "Mapa" 6; shot 03-mapa
+# As camadas ficam num menu de vidro (desde a 1.0.49).
+tap "Camadas do mapa" 3; shot 03b-camadas
 tap "Focos" 4; shot 04-focos
 tap "Satélite" 5; shot 04b-satelite
-python3 .github/smoke/tap.py "Focos" swipe; sleep 2
 tap "Militares" 4; shot 04c-militares
 tap "Porta-aviões" 4; shot 04d-porta-avioes
 tap "Frente" 8; shot 04e-frente
-python3 .github/smoke/tap.py "Militares" swipe; sleep 2
 tap "Estreitos" 4; shot 04h-estreitos
 tap "Sismos" 4; shot 04i-sismos
 tap "Desastres" 4; shot 04k-desastres
+tap "Camadas do mapa" 3; shot 04l-mapa-com-camadas
 tap "Legenda" 2; shot 04j-legenda-recolhida
 # O mapa sai da tela e volta com as camadas ligadas (derrubava o app na 1.0.27).
 tap "Tendência" 3; tap "Mapa" 6; shot 04f-mapa-de-volta
