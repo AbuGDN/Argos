@@ -170,6 +170,12 @@ android/app/src/main/java/com/abugdn/wid/
   ui/MapTiles.kt         fundo do mapa: Esri World_Dark_Gray_Base + camada de nomes World_Dark_Gray_Reference
                          (mesmos do painel web, sem chave) e satélite; `MapView.useArgosTiles()`. Crédito da Esri
                          visível (DARK_MAP_CREDIT). Não volte ao MAPNIK: claro e com nomes na língua local
+                         Na prévia (prototipo-sala-vidro): o cinza é tingido de roxo-noite no aparelho (paletteTint,
+                         ColorMatrix no TilesOverlay e na camada de nomes; satélite fica natural). O MapScreen virou
+                         tela cheia: pílula do título, botões de vidro (Tendência, camadas ≡ num FlowRow), legenda e
+                         a lista numa gaveta (BottomSheetScaffold dentro de um Box com clipToBounds: sem ele a gaveta
+                         recolhida desenhava a lista por baixo da barra de abas). Regiões: ponto com halo na cor da
+                         tensão (MapGlyphs.region + regionAnchorV), nome só nas 5 maiores e não colado noutra com nome
   ui/ArgosIcons.kt       emoji no começo de título de cartão (ArgosCard), botão, chip ou ferramenta vira ícone
                          (IconText/emojiIcon); desenhos em ArgosIconPaths.kt, GERADO por
                          backend/tools/gerar_icones.py (Phosphor Icons 2.1.1 duotone, MIT, desde 21/12/2026 no ramo

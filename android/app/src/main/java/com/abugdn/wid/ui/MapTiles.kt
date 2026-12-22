@@ -28,6 +28,25 @@ private object EsriImagery : EsriTiles("EsriWorldImagery", "World_Imagery", ".jp
 const val DARK_MAP_CREDIT = "Mapa © Esri, HERE, Garmin, © colaboradores do OpenStreetMap"
 const val SATELLITE_CREDIT = "Imagens de satélite © Esri, Maxar, Earthstar Geographics"
 
+/**
+ * Tinge o cinza da Esri com a paleta do app (roxo-noite): pega o brilho de cada pixel e o recolore,
+ * mar e terra escuros, fronteiras e nomes em lavanda. Só no mapa escuro; o satélite fica natural.
+ */
+private fun paletteTint(): android.graphics.ColorMatrixColorFilter {
+    val lw = floatArrayOf(0.30f, 0.59f, 0.11f)
+    val scale = floatArrayOf(0.62f, 0.48f, 1.05f)
+    val offset = floatArrayOf(6f, 2f, 18f)
+    val m = FloatArray(20)
+    for (row in 0..2) {
+        for (col in 0..2) m[row * 5 + col] = lw[col] * scale[row]
+        m[row * 5 + 4] = offset[row]
+    }
+    m[18] = 1f
+    return android.graphics.ColorMatrixColorFilter(m)
+}
+
+private val TINT by lazy { paletteTint() }
+
 /** Camada de nomes por cima do fundo (e por baixo de marcadores e polígonos, que entram depois). */
 private class LabelsOverlay(map: MapView) : TilesOverlay(MapTileProviderBasic(map.context, EsriDarkLabels), map.context) {
     init {
@@ -41,7 +60,10 @@ fun MapView.useArgosTiles(satellite: Boolean = false) {
     val source = if (satellite) EsriImagery else EsriDarkBase
     if (tileProvider.tileSource.name() != source.name()) setTileSource(source)
     if (overlays.none { it is LabelsOverlay }) overlays.add(0, LabelsOverlay(this))
+    val filter = if (satellite) null else TINT
+    overlayManager.tilesOverlay.setColorFilter(filter)
+    overlays.filterIsInstance<LabelsOverlay>().forEach { it.setColorFilter(filter) }
     // Enquanto carrega, o quadriculado cinza-claro padrão piscava no meio do tema escuro.
-    overlayManager.tilesOverlay.loadingBackgroundColor = 0xFF14161A.toInt()
-    overlayManager.tilesOverlay.loadingLineColor = 0xFF14161A.toInt()
+    overlayManager.tilesOverlay.loadingBackgroundColor = 0xFF100C1C.toInt()
+    overlayManager.tilesOverlay.loadingLineColor = 0xFF100C1C.toInt()
 }

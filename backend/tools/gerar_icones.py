@@ -60,6 +60,7 @@ UI = {
     "Search": "magnifying-glass", "Settings": "gear", "Refresh": "arrow-clockwise", "Place": "map-pin",
     "Notifications": "bell", "Info": "info", "Home": "house", "Build": "wrench", "Radar": "crosshair",
     "CaretRight": "caret-right", "CaretDown": "caret-down", "Library": "books",
+    "Layers": "stack", "Trend": "chart-line-up",
 }
 
 

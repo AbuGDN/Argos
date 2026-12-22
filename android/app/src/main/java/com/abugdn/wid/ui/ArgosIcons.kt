@@ -65,6 +65,8 @@ object Ph {
     val CaretRight by lazy { ui("CaretRight") }
     val CaretDown by lazy { ui("CaretDown") }
     val Library by lazy { ui("Library") }
+    val Layers by lazy { ui("Layers") }
+    val Trend by lazy { ui("Trend") }
 }
 
 /** Separa o emoji do começo do texto, se for um que tem ícone: ("⚠", "NÚMEROS DIVERGENTES"). */

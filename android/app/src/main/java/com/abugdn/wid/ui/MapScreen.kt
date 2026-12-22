@@ -67,6 +67,8 @@ import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlay
 import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlayOptions
 import org.osmdroid.views.overlay.simplefastpoint.SimplePointTheme
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -119,7 +121,7 @@ private val REGION_POINTS = mapOf(
     "asia" to GeoPoint(28.0, 95.0),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
     val context = LocalContext.current
@@ -267,291 +269,54 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
     }
     var contextTag by remember { mutableStateOf<String?>(null) }
     contextTag?.let { RegionContextDialog(it, onOpen) { contextTag = null } }
-    Scaffold(
-        contentWindowInsets = NoInsets,
-        topBar = { TopAppBar(title = { Text(if (tab == 0) "Mapa · últimas 48 h" else "Tendência por região", fontWeight = FontWeight.Bold) }) },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Mapa") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Tendência") })
-            }
-            if (tab == 1) {
+    if (tab == 1) {
+        Scaffold(
+            contentWindowInsets = NoInsets,
+            topBar = { TopAppBar(title = { Text("Tendência por região", fontWeight = FontWeight.Bold) }) },
+        ) { padding ->
+            Column(Modifier.padding(padding).fillMaxSize()) {
+                TabRow(selectedTabIndex = tab) {
+                    Tab(selected = false, onClick = { tab = 0 }, text = { Text("Mapa") })
+                    Tab(selected = true, onClick = { }, text = { Text("Tendência") })
+                }
                 TrendBody(onRegion)
-            } else {
-            // O MapView desenha fora dos próprios limites ao arrastar/dar zoom; a moldura com
-            // clipChildren e o clipToBounds impedem que ele pinte por cima do resto da tela.
-            val glass = remember { HazeState() }
-            Box(Modifier.fillMaxWidth().weight(0.6f).clipToBounds()) {
-            AndroidView(
-                factory = { ctx ->
-                    (mapView.parent as? ViewGroup)?.removeView(mapView)
-                    FrameLayout(ctx).apply {
-                        clipChildren = true
-                        clipToPadding = true
-                        addView(mapView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-                    }
-                },
-                modifier = Modifier.matchParentSize().clipToBounds().haze(glass),
-                update = { _ -> runCatching {
-                    val map = mapView
-                    map.useArgosTiles(satellite)
-                    map.overlays.removeAll { it is Marker || it is Polygon || it is SimpleFastPointOverlay || it is PulseOverlay }
-                    // Área ocupada (vermelho) e cinzenta, por baixo de tudo.
-                    if (showFront) front?.let { shapes ->
-                        shapes.grey.forEach { map.overlays.add(frontPolygon(map, it, occupied = false)) }
-                        shapes.occupied.forEach { map.overlays.add(frontPolygon(map, it, occupied = true)) }
-                    }
-                    // Círculos antes dos marcadores, para os marcadores ficarem por cima e receberem o toque.
-                    if (showRanges) RANGES.forEach { map.overlays.add(rangePolygon(map, it, it.id == highlight)) }
-                    if (showFires) firesOverlays(fireZones).forEach { map.overlays.add(it) }
-                    if (showQuakes) quakes.forEach { q ->
-                        val explosion = q.type != "earthquake"
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(q.lat, q.lon)
-                            title = "🌋 ${q.mag?.let { "M ${"%.1f".format(it)}" } ?: "Sismo"} · ${QUAKE_TYPES[q.type] ?: q.type}"
-                            snippet = listOfNotNull(q.place.ifBlank { null }, q.depth?.let { "${it.toInt()} km de profundidade" }, relativeTime(q.time).ifBlank { null })
-                                .joinToString(" · ")
-                            icon = MapGlyphs.drawable(context, MapGlyphs.quake(context, q.mag, explosion))
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        })
-                    }
-                    // Verdes primeiro, vermelhos por cima.
-                    if (showDisasters) disasters.sortedBy { DISASTER_ORDER[it.level] ?: 0 }.forEach { e ->
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(e.lat, e.lon)
-                            title = "${e.title()} · ${DISASTER_LEVELS[e.level] ?: e.level}"
-                            snippet = listOfNotNull(
-                                e.countries.take(4).joinToString(", ") { repo.translator.cached(it) }.ifBlank { null },
-                                e.severity.ifBlank { null }?.let { repo.translator.cached(it) },
-                                if (e.active) "em andamento" else relativeTime(e.to).ifBlank { null }?.let { "última atualização $it" },
-                            ).joinToString(" · ")
-                            icon = MapGlyphs.drawable(context, MapGlyphs.disaster(context, e.type, e.level, e.active))
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        })
-                    }
-                    if (byCity) cityStories.forEach { (city, stories) ->
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(city.lat, city.lon)
-                            title = "${city.name} · ${stories.size}"
-                            icon = MapGlyphs.drawable(context, MapGlyphs.cityPin(context, stories.size))
-                            // A ponta do alfinete marca a cidade.
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                            setOnMarkerClickListener { m, _ ->
-                                if (m.isInfoWindowShown) onOpen(stories.first().id) else m.showInfoWindow()
-                                true
-                            }
-                        })
-                    }
-                    if (showBases) BASES.forEach { b ->
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(b.lat, b.lon)
-                            title = "${BASE_FLAGS[b.operator] ?: "🪖"} ${b.name} · ${b.host}"
-                            snippet = b.note
-                            icon = MapGlyphs.drawable(context, MapGlyphs.base(context, BASE_COLORS[b.operator] ?: 0xFF8A86A0.toInt()))
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        })
-                    }
-                    if (showStraits) straits.forEach { s ->
-                        val (lat, lon) = STRAIT_POINTS.getValue(s.id)
-                        val week = s.avg7 ?: 0.0
-                        val bmp = MapGlyphs.strait(context, "${week.roundToInt()}/dia", s.dropped())
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(lat, lon)
-                            title = "🚢 ${s.name} · ${"%.1f".format(week)} navios/dia"
-                            snippet = listOfNotNull(
-                                s.avg90?.let { "normal (90 dias): ${"%.1f".format(it)}" },
-                                s.yearAgo?.let { "há um ano: ${"%.1f".format(it)}" },
-                                if (s.dropped()) "tráfego bem abaixo do normal" else null,
-                            ).joinToString(" · ")
-                            icon = MapGlyphs.drawable(context, bmp)
-                            setAnchor(Marker.ANCHOR_CENTER, MapGlyphs.labeledAnchorV(context, bmp, MapGlyphs.STRAIT_BADGE_DP))
-                        })
-                    }
-                    if (showCarriers) carriers.forEach { ship ->
-                        val bmp = MapGlyphs.carrier(context, ship.hull)
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(ship.lat, ship.lon)
-                            title = "⚓ ${ship.name} (${ship.hull})"
-                            snippet = "${ship.place} · ${ship.status}"
-                            icon = MapGlyphs.drawable(context, bmp)
-                            setAnchor(Marker.ANCHOR_CENTER, MapGlyphs.labeledAnchorV(context, bmp, MapGlyphs.CARRIER_BADGE_DP))
-                        })
-                    }
-                    if (showMilitary) militaryZones.flatMap { it.aircraft }.forEach { ac ->
-                        val grounded = ac.alt <= 0.0
-                        map.overlays.add(Marker(map).apply {
-                            position = GeoPoint(ac.lat, ac.lon)
-                            title = "${MILITARY_ICONS[ac.category] ?: "•"} ${radar?.military?.labels?.get(ac.category) ?: ac.category} · ${ac.type}"
-                            snippet = listOf(
-                                ac.callsign,
-                                ac.reg,
-                                if (grounded) "no solo" else "${ac.alt.toInt()} pés",
-                                ac.track?.let { "rumo ${it.toInt()}° (${compassPoint(it)})" } ?: "",
-                            ).filter { it.isNotBlank() }.joinToString(" · ")
-                            icon = MapGlyphs.drawable(context, MapGlyphs.aircraft(context, ac.category, ac.track, grounded))
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        })
-                    }
-                    if (!reduceMotion) {
-                        // Onda de sonar sobre regiões em alta incomum, tensão crítica ou com sinal do Radar.
-                        val alertPoints = feed?.regions.orEmpty()
-                            .filter { (_, r) -> r.spike || r.level == "crítica" || r.signals.isNotEmpty() }
-                            .mapNotNull { (tag, _) -> REGION_POINTS[tag] }
-                        if (alertPoints.isNotEmpty()) map.overlays.add(PulseOverlay(alertPoints, 0xFFD6337F.toInt(), blink = false))
-                        if (showMilitary) {
-                            // Só os que estão no ar piscam, como num radar de controle aéreo.
-                            val planes = militaryZones.flatMap { it.aircraft }.filter { it.alt > 0.0 }.map { GeoPoint(it.lat, it.lon) }
-                            if (planes.isNotEmpty()) map.overlays.add(PulseOverlay(planes, 0xFF7B5BD6.toInt(), blink = true))
-                        }
-                        if (showDisasters) {
-                            val red = disasters.filter { it.level == "red" && it.active }.map { GeoPoint(it.lat, it.lon) }
-                            if (red.isNotEmpty()) map.overlays.add(PulseOverlay(red, 0xFFD6337F.toInt(), blink = false))
-                        }
-                        if (showStraits) {
-                            val slow = straits.filter { it.dropped() }.map { STRAIT_POINTS.getValue(it.id).let { (la, lo) -> GeoPoint(la, lo) } }
-                            if (slow.isNotEmpty()) map.overlays.add(PulseOverlay(slow, 0xFFD6337F.toInt(), blink = false))
-                        }
-                    }
-                    if (!byCity) counts.forEach { (tag, n) ->
-                        val point = REGION_POINTS[tag] ?: return@forEach
-                        val r = feed?.regions?.get(tag)
-                        map.overlays.add(Marker(map).apply {
-                            position = point
-                            title = "${TAG_LABELS.getValue(tag)} · $n"
-                            snippet = r?.let { (if (it.spike) "⚠ alta incomum · " else "") + "tensão ${it.tension} · ${it.level}" } ?: ""
-                            icon = MapGlyphs.drawable(context, MapGlyphs.region(context, n, r?.level, r?.spike == true))
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                            setOnMarkerClickListener { m, _ ->
-                                if (m.isInfoWindowShown) onRegion(tag) else m.showInfoWindow()
-                                true
-                            }
-                        })
-                    }
-                    map.invalidate()
-                }.onFailure { android.util.Log.w("Argos", "mapa: falha ao desenhar as camadas", it) } },
-            )
-            // Camadas do mapa, num vidro por cima do mapa: rolam de lado, porque já são muitas.
-            Row(
-                Modifier.align(Alignment.TopStart).padding(8.dp).glass(glass)
-                    .horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 6.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            }
+        }
+        return
+    }
+    // Mapa em tela cheia (21/12/2026): título, camadas e legenda em vidro por cima; a lista numa gaveta de
+    // vidro que se puxa para cima. O vidro borra o próprio mapa (Haze sobre o MapView).
+    val glass = remember { HazeState() }
+    var layersOpen by rememberSaveable { mutableStateOf(false) }
+    val activeLayers = listOf(satellite, byCity, showBases, showRanges, showFires, showMilitary, showCarriers, showStraits, showDisasters, showQuakes, showFront).count { it }
+    // Sem o corte, a gaveta recolhida desenhava o resto da lista por baixo da barra de abas (o corte no
+    // modifier do BottomSheetScaffold não bastou, medido no emulador).
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+    androidx.compose.material3.BottomSheetScaffold(
+        sheetPeekHeight = 150.dp,
+        sheetContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+        sheetContentColor = MaterialTheme.colorScheme.onSurface,
+        sheetShadowElevation = 0.dp,
+        sheetTonalElevation = 0.dp,
+        sheetDragHandle = null,
+        sheetShape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        sheetContent = {
+            Column(
+                Modifier.fillMaxWidth().fillMaxHeight(0.72f)
+                    .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), tint = 0.62f),
             ) {
-                FilterChip(selected = satellite, onClick = { satellite = !satellite }, label = { IconText("🛰 Satélite") })
-                FilterChip(
-                    selected = byCity,
-                    onClick = { byCity = !byCity },
-                    label = { IconText("📍 Por cidade") },
+                Box(
+                    Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 6.dp).size(width = 36.dp, height = 4.dp)
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f), androidx.compose.foundation.shape.RoundedCornerShape(2.dp)),
                 )
-                FilterChip(
-                    selected = showBases,
-                    onClick = {
-                        showBases = !showBases
-                        if (showBases) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.0, 600L)
-                    },
-                    label = { IconText("🪖 Bases") },
+                Text(
+                    if (byCity) "Cidades citadas" else "Regiões · últimas 48 h",
+                    style = salaLabel(),
+                    color = Accent,
+                    modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
                 )
-                FilterChip(
-                    selected = showRanges,
-                    onClick = {
-                        showRanges = !showRanges
-                        highlight = null
-                        if (showRanges) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.6, 600L)
-                    },
-                    label = { IconText("🎯 Alcances") },
-                )
-                if (fireZones.isNotEmpty()) {
-                    FilterChip(
-                        selected = showFires,
-                        onClick = { showFires = !showFires },
-                        label = { IconText("🔥 Focos") },
-                    )
-                }
-                if (militaryZones.isNotEmpty()) {
-                    FilterChip(
-                        selected = showMilitary,
-                        onClick = {
-                            showMilitary = !showMilitary
-                            if (showMilitary) mapView.controller.animateTo(GeoPoint(33.0, 40.0), 3.6, 600L)
-                        },
-                        label = { IconText("✈ Militares") },
-                    )
-                }
-                if (carriers.isNotEmpty()) {
-                    FilterChip(
-                        selected = showCarriers,
-                        onClick = {
-                            showCarriers = !showCarriers
-                            if (showCarriers) mapView.controller.animateTo(GeoPoint(25.0, 30.0), 2.6, 600L)
-                        },
-                        label = { IconText("⚓ Porta-aviões") },
-                    )
-                }
-                if (straits.isNotEmpty()) {
-                    FilterChip(
-                        selected = showStraits,
-                        onClick = {
-                            showStraits = !showStraits
-                            if (showStraits) mapView.controller.animateTo(GeoPoint(28.0, 42.0), 3.4, 600L)
-                        },
-                        label = { IconText("🚢 Estreitos") },
-                    )
-                }
-                if (disasters.isNotEmpty()) {
-                    FilterChip(
-                        selected = showDisasters,
-                        onClick = {
-                            showDisasters = !showDisasters
-                            if (showDisasters) mapView.controller.animateTo(GeoPoint(20.0, 30.0), 2.5, 600L)
-                        },
-                        label = { IconText("🌍 Desastres") },
-                    )
-                }
-                if (quakes.isNotEmpty()) {
-                    FilterChip(
-                        selected = showQuakes,
-                        onClick = { showQuakes = !showQuakes },
-                        label = { IconText("🌋 Sismos") },
-                    )
-                }
-                if (radar?.frontline != null) {
-                    FilterChip(
-                        selected = showFront,
-                        onClick = {
-                            showFront = !showFront
-                            if (showFront) mapView.controller.animateTo(GeoPoint(47.8, 36.5), 5.5, 600L)
-                        },
-                        label = { IconText("🗺 Frente (Ucrânia)") },
-                    )
-                }
-            }
-            val legend = mapLegend(
-                context = context,
-                regions = !byCity,
-                military = if (showMilitary) militaryZones.flatMap { it.aircraft }.map { it.category }.distinct() else emptyList(),
-                militaryLabels = radar?.military?.labels.orEmpty(),
-                carriers = showCarriers && carriers.isNotEmpty(),
-                straits = showStraits && straits.isNotEmpty(),
-                bases = showBases,
-                quakes = showQuakes && quakes.isNotEmpty(),
-                disasters = if (showDisasters) disasters.map { it.type }.distinct() else emptyList(),
-                fires = showFires && fireZones.isNotEmpty(),
-            )
-            MapLegend(legend, expanded = showLegend, onToggle = { showLegend = !showLegend }, glass = glass, modifier = Modifier.align(Alignment.BottomStart))
-            }
-            Text(
-                if (satellite) SATELLITE_CREDIT else DARK_MAP_CREDIT,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp),
-            )
-            Text(
-                "Toque no ícone para ver os detalhes; nas regiões e cidades, toque de novo (ou na lista) para abrir as notícias.",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp, 8.dp),
-            )
-            LazyColumn(Modifier.weight(0.4f)) {
+                LazyColumn(Modifier.weight(1f)) {
                 if (byCity) {
                     if (cityStories.isEmpty()) {
                         item { Text("Nenhuma cidade conhecida citada no feed agora.", modifier = Modifier.padding(16.dp)) }
@@ -801,9 +566,325 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                     }
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 }
+                    item {
+                        Text(
+                            "Toque no ponto para ver os detalhes; nas regiões e cidades, toque de novo (ou na lista) para abrir as notícias.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 2.dp),
+                        )
+                        Text(
+                            if (satellite) SATELLITE_CREDIT else DARK_MAP_CREDIT,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp, 2.dp, 16.dp, 16.dp),
+                        )
+                    }
+                }
             }
+        },
+    ) { _ ->
+        Box(Modifier.fillMaxSize().clipToBounds()) {
+            // O MapView desenha fora dos próprios limites ao arrastar/dar zoom; a moldura com
+            // clipChildren e o clipToBounds impedem que ele pinte por cima do resto da tela.
+            AndroidView(
+                factory = { ctx ->
+                    (mapView.parent as? ViewGroup)?.removeView(mapView)
+                    FrameLayout(ctx).apply {
+                        clipChildren = true
+                        clipToPadding = true
+                        addView(mapView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                    }
+                },
+                modifier = Modifier.matchParentSize().clipToBounds().haze(glass),
+                update = { _ -> runCatching {
+                    val map = mapView
+                    map.useArgosTiles(satellite)
+                    map.overlays.removeAll { it is Marker || it is Polygon || it is SimpleFastPointOverlay || it is PulseOverlay }
+                    // Área ocupada (vermelho) e cinzenta, por baixo de tudo.
+                    if (showFront) front?.let { shapes ->
+                        shapes.grey.forEach { map.overlays.add(frontPolygon(map, it, occupied = false)) }
+                        shapes.occupied.forEach { map.overlays.add(frontPolygon(map, it, occupied = true)) }
+                    }
+                    // Círculos antes dos marcadores, para os marcadores ficarem por cima e receberem o toque.
+                    if (showRanges) RANGES.forEach { map.overlays.add(rangePolygon(map, it, it.id == highlight)) }
+                    if (showFires) firesOverlays(fireZones).forEach { map.overlays.add(it) }
+                    if (showQuakes) quakes.forEach { q ->
+                        val explosion = q.type != "earthquake"
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(q.lat, q.lon)
+                            title = "🌋 ${q.mag?.let { "M ${"%.1f".format(it)}" } ?: "Sismo"} · ${QUAKE_TYPES[q.type] ?: q.type}"
+                            snippet = listOfNotNull(q.place.ifBlank { null }, q.depth?.let { "${it.toInt()} km de profundidade" }, relativeTime(q.time).ifBlank { null })
+                                .joinToString(" · ")
+                            icon = MapGlyphs.drawable(context, MapGlyphs.quake(context, q.mag, explosion))
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        })
+                    }
+                    // Verdes primeiro, vermelhos por cima.
+                    if (showDisasters) disasters.sortedBy { DISASTER_ORDER[it.level] ?: 0 }.forEach { e ->
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(e.lat, e.lon)
+                            title = "${e.title()} · ${DISASTER_LEVELS[e.level] ?: e.level}"
+                            snippet = listOfNotNull(
+                                e.countries.take(4).joinToString(", ") { repo.translator.cached(it) }.ifBlank { null },
+                                e.severity.ifBlank { null }?.let { repo.translator.cached(it) },
+                                if (e.active) "em andamento" else relativeTime(e.to).ifBlank { null }?.let { "última atualização $it" },
+                            ).joinToString(" · ")
+                            icon = MapGlyphs.drawable(context, MapGlyphs.disaster(context, e.type, e.level, e.active))
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        })
+                    }
+                    if (byCity) cityStories.forEach { (city, stories) ->
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(city.lat, city.lon)
+                            title = "${city.name} · ${stories.size}"
+                            icon = MapGlyphs.drawable(context, MapGlyphs.cityPin(context, stories.size))
+                            // A ponta do alfinete marca a cidade.
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                            setOnMarkerClickListener { m, _ ->
+                                if (m.isInfoWindowShown) onOpen(stories.first().id) else m.showInfoWindow()
+                                true
+                            }
+                        })
+                    }
+                    if (showBases) BASES.forEach { b ->
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(b.lat, b.lon)
+                            title = "${BASE_FLAGS[b.operator] ?: "🪖"} ${b.name} · ${b.host}"
+                            snippet = b.note
+                            icon = MapGlyphs.drawable(context, MapGlyphs.base(context, BASE_COLORS[b.operator] ?: 0xFF8A86A0.toInt()))
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        })
+                    }
+                    if (showStraits) straits.forEach { s ->
+                        val (lat, lon) = STRAIT_POINTS.getValue(s.id)
+                        val week = s.avg7 ?: 0.0
+                        val bmp = MapGlyphs.strait(context, "${week.roundToInt()}/dia", s.dropped())
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(lat, lon)
+                            title = "🚢 ${s.name} · ${"%.1f".format(week)} navios/dia"
+                            snippet = listOfNotNull(
+                                s.avg90?.let { "normal (90 dias): ${"%.1f".format(it)}" },
+                                s.yearAgo?.let { "há um ano: ${"%.1f".format(it)}" },
+                                if (s.dropped()) "tráfego bem abaixo do normal" else null,
+                            ).joinToString(" · ")
+                            icon = MapGlyphs.drawable(context, bmp)
+                            setAnchor(Marker.ANCHOR_CENTER, MapGlyphs.labeledAnchorV(context, bmp, MapGlyphs.STRAIT_BADGE_DP))
+                        })
+                    }
+                    if (showCarriers) carriers.forEach { ship ->
+                        val bmp = MapGlyphs.carrier(context, ship.hull)
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(ship.lat, ship.lon)
+                            title = "⚓ ${ship.name} (${ship.hull})"
+                            snippet = "${ship.place} · ${ship.status}"
+                            icon = MapGlyphs.drawable(context, bmp)
+                            setAnchor(Marker.ANCHOR_CENTER, MapGlyphs.labeledAnchorV(context, bmp, MapGlyphs.CARRIER_BADGE_DP))
+                        })
+                    }
+                    if (showMilitary) militaryZones.flatMap { it.aircraft }.forEach { ac ->
+                        val grounded = ac.alt <= 0.0
+                        map.overlays.add(Marker(map).apply {
+                            position = GeoPoint(ac.lat, ac.lon)
+                            title = "${MILITARY_ICONS[ac.category] ?: "•"} ${radar?.military?.labels?.get(ac.category) ?: ac.category} · ${ac.type}"
+                            snippet = listOf(
+                                ac.callsign,
+                                ac.reg,
+                                if (grounded) "no solo" else "${ac.alt.toInt()} pés",
+                                ac.track?.let { "rumo ${it.toInt()}° (${compassPoint(it)})" } ?: "",
+                            ).filter { it.isNotBlank() }.joinToString(" · ")
+                            icon = MapGlyphs.drawable(context, MapGlyphs.aircraft(context, ac.category, ac.track, grounded))
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        })
+                    }
+                    if (!reduceMotion) {
+                        // Onda de sonar sobre regiões em alta incomum, tensão crítica ou com sinal do Radar.
+                        val alertPoints = feed?.regions.orEmpty()
+                            .filter { (_, r) -> r.spike || r.level == "crítica" || r.signals.isNotEmpty() }
+                            .mapNotNull { (tag, _) -> REGION_POINTS[tag] }
+                        if (alertPoints.isNotEmpty()) map.overlays.add(PulseOverlay(alertPoints, 0xFFD6337F.toInt(), blink = false))
+                        if (showMilitary) {
+                            // Só os que estão no ar piscam, como num radar de controle aéreo.
+                            val planes = militaryZones.flatMap { it.aircraft }.filter { it.alt > 0.0 }.map { GeoPoint(it.lat, it.lon) }
+                            if (planes.isNotEmpty()) map.overlays.add(PulseOverlay(planes, 0xFF7B5BD6.toInt(), blink = true))
+                        }
+                        if (showDisasters) {
+                            val red = disasters.filter { it.level == "red" && it.active }.map { GeoPoint(it.lat, it.lon) }
+                            if (red.isNotEmpty()) map.overlays.add(PulseOverlay(red, 0xFFD6337F.toInt(), blink = false))
+                        }
+                        if (showStraits) {
+                            val slow = straits.filter { it.dropped() }.map { STRAIT_POINTS.getValue(it.id).let { (la, lo) -> GeoPoint(la, lo) } }
+                            if (slow.isNotEmpty()) map.overlays.add(PulseOverlay(slow, 0xFFD6337F.toInt(), blink = false))
+                        }
+                    }
+                    // Só as 5 regiões com mais histórias levam nome no mapa; as outras mostram o nome ao toque.
+                    // Região colada numa maior que já tem nome (Gaza junto de Israel) fica sem, senão os nomes se cobrem.
+                    val named = mutableListOf<String>()
+                    counts.entries.sortedByDescending { it.value }.forEach { (tag, _) ->
+                        val p = REGION_POINTS[tag] ?: return@forEach
+                        if (named.size < 5 && named.none { o -> REGION_POINTS[o]?.let { q -> p.distanceToAsDouble(q) < 700_000.0 } == true }) named += tag
+                    }
+                    // As menores primeiro, para as grandes (e as de tensão alta) ficarem por cima.
+                    if (!byCity) counts.entries.sortedBy { it.value }.forEach { (tag, n) ->
+                        val point = REGION_POINTS[tag] ?: return@forEach
+                        val r = feed?.regions?.get(tag)
+                        val bmp = MapGlyphs.region(
+                            context, n, r?.level, r?.spike == true,
+                            label = if (tag in named) "${TAG_LABELS.getValue(tag)} $n" else null,
+                        )
+                        map.overlays.add(Marker(map).apply {
+                            position = point
+                            title = "${TAG_LABELS.getValue(tag)} · $n"
+                            snippet = r?.let { (if (it.spike) "⚠ alta incomum · " else "") + "tensão ${it.tension} · ${it.level}" } ?: ""
+                            icon = MapGlyphs.drawable(context, bmp)
+                            setAnchor(Marker.ANCHOR_CENTER, MapGlyphs.regionAnchorV(context, n, bmp))
+                            setOnMarkerClickListener { m, _ ->
+                                if (m.isInfoWindowShown) onRegion(tag) else m.showInfoWindow()
+                                true
+                            }
+                        })
+                    }
+                    map.invalidate()
+                }.onFailure { android.util.Log.w("Argos", "mapa: falha ao desenhar as camadas", it) } },
+            )
+            Column(Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Mapa · 48 h",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Bone,
+                        modifier = Modifier.glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 10.dp),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    MapGlassButton(glass, Ph.Trend, "Tendência por região") { tab = 1 }
+                    Spacer(Modifier.width(8.dp))
+                    Box {
+                        MapGlassButton(glass, Ph.Layers, "Camadas do mapa", selected = layersOpen) { layersOpen = !layersOpen }
+                        if (activeLayers > 0) {
+                            Text(
+                                "$activeLayers",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Bone,
+                                modifier = Modifier.align(Alignment.TopEnd)
+                                    .background(AccentDeep, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 5.dp),
+                            )
+                        }
+                    }
+                }
+                androidx.compose.animation.AnimatedVisibility(layersOpen) {
+                    androidx.compose.foundation.layout.FlowRow(
+                        Modifier.padding(top = 8.dp).fillMaxWidth()
+                            .glass(glass, androidx.compose.foundation.shape.RoundedCornerShape(22.dp), tint = 0.55f)
+                            .padding(10.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                FilterChip(selected = satellite, onClick = { satellite = !satellite }, label = { IconText("🛰 Satélite") })
+                FilterChip(
+                    selected = byCity,
+                    onClick = { byCity = !byCity },
+                    label = { IconText("📍 Por cidade") },
+                )
+                FilterChip(
+                    selected = showBases,
+                    onClick = {
+                        showBases = !showBases
+                        if (showBases) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.0, 600L)
+                    },
+                    label = { IconText("🪖 Bases") },
+                )
+                FilterChip(
+                    selected = showRanges,
+                    onClick = {
+                        showRanges = !showRanges
+                        highlight = null
+                        if (showRanges) mapView.controller.animateTo(GeoPoint(30.0, 42.0), 3.6, 600L)
+                    },
+                    label = { IconText("🎯 Alcances") },
+                )
+                if (fireZones.isNotEmpty()) {
+                    FilterChip(
+                        selected = showFires,
+                        onClick = { showFires = !showFires },
+                        label = { IconText("🔥 Focos") },
+                    )
+                }
+                if (militaryZones.isNotEmpty()) {
+                    FilterChip(
+                        selected = showMilitary,
+                        onClick = {
+                            showMilitary = !showMilitary
+                            if (showMilitary) mapView.controller.animateTo(GeoPoint(33.0, 40.0), 3.6, 600L)
+                        },
+                        label = { IconText("✈ Militares") },
+                    )
+                }
+                if (carriers.isNotEmpty()) {
+                    FilterChip(
+                        selected = showCarriers,
+                        onClick = {
+                            showCarriers = !showCarriers
+                            if (showCarriers) mapView.controller.animateTo(GeoPoint(25.0, 30.0), 2.6, 600L)
+                        },
+                        label = { IconText("⚓ Porta-aviões") },
+                    )
+                }
+                if (straits.isNotEmpty()) {
+                    FilterChip(
+                        selected = showStraits,
+                        onClick = {
+                            showStraits = !showStraits
+                            if (showStraits) mapView.controller.animateTo(GeoPoint(28.0, 42.0), 3.4, 600L)
+                        },
+                        label = { IconText("🚢 Estreitos") },
+                    )
+                }
+                if (disasters.isNotEmpty()) {
+                    FilterChip(
+                        selected = showDisasters,
+                        onClick = {
+                            showDisasters = !showDisasters
+                            if (showDisasters) mapView.controller.animateTo(GeoPoint(20.0, 30.0), 2.5, 600L)
+                        },
+                        label = { IconText("🌍 Desastres") },
+                    )
+                }
+                if (quakes.isNotEmpty()) {
+                    FilterChip(
+                        selected = showQuakes,
+                        onClick = { showQuakes = !showQuakes },
+                        label = { IconText("🌋 Sismos") },
+                    )
+                }
+                if (radar?.frontline != null) {
+                    FilterChip(
+                        selected = showFront,
+                        onClick = {
+                            showFront = !showFront
+                            if (showFront) mapView.controller.animateTo(GeoPoint(47.8, 36.5), 5.5, 600L)
+                        },
+                        label = { IconText("🗺 Frente (Ucrânia)") },
+                    )
+                }
+                    }
+                }
+            val legend = mapLegend(
+                context = context,
+                regions = !byCity,
+                military = if (showMilitary) militaryZones.flatMap { it.aircraft }.map { it.category }.distinct() else emptyList(),
+                militaryLabels = radar?.military?.labels.orEmpty(),
+                carriers = showCarriers && carriers.isNotEmpty(),
+                straits = showStraits && straits.isNotEmpty(),
+                bases = showBases,
+                quakes = showQuakes && quakes.isNotEmpty(),
+                disasters = if (showDisasters) disasters.map { it.type }.distinct() else emptyList(),
+                fires = showFires && fireZones.isNotEmpty(),
+            )
+            MapLegend(legend, expanded = showLegend, onToggle = { showLegend = !showLegend }, glass = glass)
             }
         }
+    }
     }
 }
 
@@ -1081,7 +1162,7 @@ private fun mapLegend(
     }
     if (regions) {
         listOf("crítica", "alta", "moderada", "baixa").forEach { level ->
-            add(LegendItem(MapGlyphs.region(context, -1, level, spike = false), "tensão $level"))
+            add(LegendItem(MapGlyphs.region(context, -1, level, spike = false), if (level == "crítica") "tensão crítica" else level))
         }
     }
     if (fires) add(LegendItem(MapGlyphs.fire(context), "foco de calor (24 h)"))
@@ -1129,3 +1210,23 @@ private fun MapLegend(items: List<LegendItem>, expanded: Boolean, onToggle: () -
 }
 
 private val DISASTER_ORDER = mapOf("green" to 0, "orange" to 1, "red" to 2)
+
+/** Botão redondo de vidro por cima do mapa. */
+@Composable
+private fun MapGlassButton(
+    glass: HazeState,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier.size(44.dp)
+            .glass(glass, androidx.compose.foundation.shape.CircleShape, tint = if (selected) 0.2f else 0.40f)
+            .background(if (selected) AccentDeep.copy(alpha = 0.55f) else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = description, tint = if (selected) Bone else Accent, modifier = Modifier.size(22.dp))
+    }
+}

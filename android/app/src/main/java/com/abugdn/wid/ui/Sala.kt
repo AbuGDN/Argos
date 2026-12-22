@@ -53,11 +53,11 @@ fun utcNow(): String = java.time.LocalTime.now(java.time.ZoneOffset.UTC).let { "
 
 /** Vidro com borrão (quem desenha o fundo marca com `haze(state)`): Android 12+; antes, fundo translúcido. */
 @Composable
-fun Modifier.glass(state: HazeState, shape: Shape = RoundedCornerShape(20.dp)): Modifier {
-    val style = remember {
+fun Modifier.glass(state: HazeState, shape: Shape = RoundedCornerShape(20.dp), tint: Float = 0.40f): Modifier {
+    val style = remember(tint) {
         HazeStyle(
             backgroundColor = Ink,
-            tint = HazeTint(Color(0xFF0A0810).copy(alpha = 0.40f)),
+            tint = HazeTint(Color(0xFF0A0810).copy(alpha = tint)),
             blurRadius = 22.dp,
             noiseFactor = 0.06f,
             fallbackTint = HazeTint(Color(0xFF0A0810).copy(alpha = 0.82f)),

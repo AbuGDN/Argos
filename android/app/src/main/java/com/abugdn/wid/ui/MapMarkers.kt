@@ -327,28 +327,62 @@ internal object MapGlyphs {
         else -> 0
     }
 
-    /** Disco dourado com o número de histórias e, em volta, o anel na cor da tensão da região. */
-    fun region(context: Context, count: Int, level: String?, spike: Boolean): Bitmap {
+    /** Lado do halo de uma região, em px: cresce com a raiz do número de histórias. */
+    fun regionHalo(context: Context, count: Int): Float {
         val d = density(context)
-        return cached("region:$count:$level:$spike:$d") {
-            val ringColor = if (spike) RED else tensionColor(level)
-            val core = (if (count >= 100) 38 else 32) * d
-            val ring = if (ringColor != 0) 4f * d else 0f
-            val s = (core + 2 * ring + 2 * d).toInt()
-            val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
-            val c = Canvas(bmp)
-            val r = s / 2f
-            if (ringColor != 0) {
-                c.drawCircle(r, r, r - 1f * d, fill(INK).apply { alpha = 200 })
-                c.drawCircle(r, r, r - ring / 2f - 1f * d, stroke(ringColor, ring - 1f * d))
+        val n = count.coerceAtLeast(1)
+        return ((26f + 7f * kotlin.math.sqrt(n.toFloat())).coerceAtMost(84f)) * d
+    }
+
+    /**
+     * Ponto que brilha: núcleo claro e halo na cor da tensão, do tamanho do número de histórias. Com
+     * [label], o nome e o número vão embaixo; a âncora vertical é [regionAnchorV]. Até 21/12/2026 era um
+     * disco com o número e um anel de tensão, e os discos do Oriente Médio se cobriam.
+     */
+    fun region(context: Context, count: Int, level: String?, spike: Boolean, label: String? = null): Bitmap {
+        val d = density(context)
+        return cached("region2:$count:$level:$spike:$label:$d") {
+            val color = if (spike) RED else tensionColor(level).takeIf { it != 0 } ?: 0xFF6C6A8E.toInt()
+            val halo = if (count < 0) 22f * d else regionHalo(context, count)
+            val text = label?.let {
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    this.color = BONE
+                    textAlign = Paint.Align.CENTER
+                    textSize = 11.5f * d
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    setShadowLayer(3f * d, 0f, 0f, INK)
+                }
             }
-            val inner = core / 2f
-            c.drawCircle(r, r, inner, fill(GOLD))
-            c.drawCircle(r, r, inner, stroke(INK, 2f * d))
-            if (count >= 0) drawCount(c, count, r, r, 13 * d)
+            val textW = text?.measureText(label!!)?.plus(8f * d) ?: 0f
+            val w = maxOf(halo, textW).toInt()
+            // O nome vai logo abaixo do núcleo, dentro do halo (antes ficava abaixo do halo inteiro, longe do ponto).
+            val labelY = halo / 2f + 19f * d
+            val h = if (text != null) maxOf(halo, labelY + 4f * d).toInt() else halo.toInt()
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            val cx = w / 2f
+            val cy = halo / 2f
+            val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.RadialGradient(
+                    cx, cy, halo / 2f,
+                    intArrayOf(withAlpha(color, 235), withAlpha(color, 110), withAlpha(color, 0)),
+                    floatArrayOf(0f, 0.45f, 1f),
+                    android.graphics.Shader.TileMode.CLAMP,
+                )
+            }
+            c.drawCircle(cx, cy, halo / 2f, glow)
+            val core = (if (count < 0) 3.2f else 4.6f) * d
+            c.drawCircle(cx, cy, core, fill(BONE))
+            c.drawCircle(cx, cy, core, stroke(color, 1.4f * d))
+            if (text != null) c.drawText(label!!, cx, labelY, text)
             bmp
         }
     }
+
+    /** Âncora vertical do ponto de região (o centro do halo, não do desenho com o nome). */
+    fun regionAnchorV(context: Context, count: Int, bmp: Bitmap): Float = regionHalo(context, count) / 2f / bmp.height
+
+    private fun withAlpha(color: Int, a: Int): Int = (color and 0x00FFFFFF) or (a shl 24)
 
     /** Alfinete dourado com o número de histórias que citam a cidade; a ponta marca o lugar. */
     fun cityPin(context: Context, count: Int): Bitmap {
