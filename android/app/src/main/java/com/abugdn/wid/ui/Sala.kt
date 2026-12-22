@@ -22,16 +22,22 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeChild
 
 // Visual "sala de situação + vidro": painéis translúcidos de cantos arredondados sobre o fundo com brilhos
-// (ArgosBackdrop, no Theme.kt), rótulos e números em mono. Borrão de verdade só onde há imagem atrás: mapa e fotos.
+// (ArgosBackdrop, no Theme.kt), rótulos e números em Plus Jakarta. Borrão de verdade só onde há imagem atrás: mapa e fotos.
 
 /** Cantos dos cartões. */
 val CardShape = RoundedCornerShape(20.dp)
 
-val Mono = ArgosMono
 
-/** Rótulo de painel: mono, maiúsculo, espaçado ("SIRENES", "PRINCIPAL DO DIA"). */
+/** Rótulo de painel: Plus Jakarta, maiúsculo, espaçado ("SIRENES", "PRINCIPAL DO DIA"). */
 @Composable
-fun salaLabel() = MaterialTheme.typography.labelSmall.copy(fontFamily = Mono, letterSpacing = 1.2.sp)
+fun salaLabel() = MaterialTheme.typography.labelSmall.copy(
+    fontFamily = ArgosTitle,
+    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    letterSpacing = 1.4.sp,
+)
+
+/** Números de painel (contagens, índice): Plus Jakarta com algarismos de largura fixa, para não pular ao mudar. */
+val Numbers = androidx.compose.ui.text.TextStyle(fontFamily = ArgosTitle, fontFeatureSettings = "tnum")
 
 /** Borda de vidro: mais clara em cima, some embaixo, como luz batendo na quina. */
 private val GlassEdge = Brush.verticalGradient(listOf(Color(0x47FFFFFF), Color(0x0DFFFFFF)))

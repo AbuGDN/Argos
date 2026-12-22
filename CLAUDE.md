@@ -207,9 +207,10 @@ android/app/src/main/java/com/abugdn/wid/
                          longa em mono ficou ilegível). Na mesma prévia: paleta roxa (Accent #9479EA texto, AccentDeep #4B2FA0
                          fundos, Alert fúcsia #D6337F, tensão ardósia→roxo→orquídea→fúcsia), fundo ArgosBackdrop
                          (camada própria: redesenhar a cada quadro travava), cartões translúcidos de 20 dp, barra de
-                         baixo em pílula, fontes embutidas em res/font (Inter, Source Serif 4, JetBrains Mono, Cinzel;
+                         baixo em pílula, fontes embutidas em res/font (Plus Jakarta Sans em títulos, rótulos e números; Inter no texto; Cinzel na marca;
+                         Source Serif 4 só no modo de leitura com serifa; JetBrains Mono descartada pelo dono;
                          OFL em android/licencas-fontes). Medido no emulador: ~1,7× o tempo de quadro do app atual;
-                         borrão de verdade só no mapa. Escolha de fonte ainda em aberto com o dono
+                         borrão de verdade só no mapa. Ícones de cartão em pastilha de vidro (GlassIcon); conjunto de ícones ainda em aberto com o dono
   ui/Cards.kt            ArgosCard: cartão padrão (título, "fonte · atualizado há X", ⓘ com a explicação,
                          recolhível). Cartão novo usa ele; texto longo de fonte vai no `info`, não no corpo
   ui/Tools.kt            Ferramentas (TOOL_GROUPS) e painel da tela Hoje. Navegação por rotas em

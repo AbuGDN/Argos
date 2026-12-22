@@ -309,7 +309,7 @@ fun HomePanel(order: List<String>, hidden: Set<String>, onRoute: (String) -> Uni
                         alert = clock.level == "crítica",
                         onClick = { onRoute("clock") },
                     ) {
-                        CountUpText(clock.index.toLong(), MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), color = tensionColor(clock.level), fontWeight = FontWeight.Black)
+                        CountUpText(clock.index.toLong(), MaterialTheme.typography.headlineSmall.merge(Numbers), color = tensionColor(clock.level), fontWeight = FontWeight.Black)
                     }
                 }
                 "radar" -> {
@@ -384,10 +384,10 @@ private fun MiniCard(
             if (valueContent != null) {
                 valueContent()
             } else if (value != null) {
-                // Número/estado em mono, grande, como leitura de instrumento.
+                // Número/estado grande, como leitura de instrumento.
                 Text(
                     value,
-                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = Mono),
+                    style = MaterialTheme.typography.titleMedium.merge(Numbers),
                     fontWeight = FontWeight.Bold,
                     color = valueColor ?: MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

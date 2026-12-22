@@ -135,13 +135,10 @@ val ArgosSerif = variable(R.font.source_serif, 400, 500, 600, 700)
 /** Títulos, manchetes e nomes de tela: Plus Jakarta Sans (a mais vista em interfaces de vidro). */
 val ArgosTitle = variable(R.font.plus_jakarta, 500, 600, 700, 800)
 
-/** Números, rótulos e selos: JetBrains Mono. */
-val ArgosMono = variable(R.font.jetbrains_mono, 400, 500, 700)
-
 /** Só a marca "ARGOS": Cinzel, letras romanas de inscrição. */
 val ArgosLogo = variable(R.font.cinzel, 600, 700)
 
-/** Títulos em Plus Jakarta Sans, texto corrido em Inter, rótulos em mono. */
+/** Títulos e rótulos em Plus Jakarta Sans, texto corrido em Inter. */
 private fun argosTypography(): Typography {
     val t = Typography()
     val base = t.copy(
@@ -163,9 +160,9 @@ private fun argosTypography(): Typography {
         titleLarge = base.titleLarge.copy(fontFamily = serif),
         titleMedium = base.titleMedium.copy(fontFamily = serif),
         titleSmall = base.titleSmall.copy(fontFamily = serif),
-        // Sala de situação: títulos de cartão e selos em mono, como num painel. O labelSmall (linhas de
-        // fonte, dicas, créditos) fica sem serifa: em mono, frase longa ficava larga e difícil de ler.
-        labelMedium = base.labelMedium.copy(fontFamily = ArgosMono, letterSpacing = 1.sp),
+        // Rótulos de cartão e selos: Plus Jakarta em maiúsculas espaçadas. Até 21/12/2026 eram JetBrains Mono,
+        // descartada pelo dono por não combinar com o resto. O labelSmall (fonte, dicas, créditos) fica em Inter.
+        labelMedium = base.labelMedium.copy(fontFamily = ArgosTitle, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp),
     )
 }
 
