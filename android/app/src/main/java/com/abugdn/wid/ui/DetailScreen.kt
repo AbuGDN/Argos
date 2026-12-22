@@ -119,7 +119,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                 title = { Text(cluster.source, modifier = Modifier.clickable { profileOf = cluster.source }) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
+                        Icon(Ph.ArrowBack, contentDescription = "Voltar")
                     }
                 },
                 actions = {
@@ -128,7 +128,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                         repo.toggleFollow(cluster)
                     }) {
                         Icon(
-                            Icons.Filled.Notifications,
+                            Ph.Notifications,
                             contentDescription = if (isFollowed) "Deixar de seguir" else "Seguir história",
                             tint = if (isFollowed) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -138,7 +138,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                         repo.toggleSaved(cluster)
                     }) {
                         Icon(
-                            Icons.Filled.Star,
+                            Ph.Star,
                             contentDescription = if (isSaved) "Remover dos salvos" else "Salvar",
                             tint = if (isSaved) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -147,7 +147,7 @@ fun DetailScreen(cluster: Cluster, onBack: () -> Unit, onOpen: (String) -> Unit,
                         var shareMenu by remember { mutableStateOf(false) }
                         val scope = rememberCoroutineScope()
                         IconButton(onClick = { shareMenu = true }) {
-                            Icon(Icons.Filled.Share, contentDescription = "Compartilhar")
+                            Icon(Ph.Share, contentDescription = "Compartilhar")
                         }
                         DropdownMenu(expanded = shareMenu, onDismissRequest = { shareMenu = false }) {
                             DropdownMenuItem(
@@ -563,7 +563,7 @@ fun MissingScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Argos") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },

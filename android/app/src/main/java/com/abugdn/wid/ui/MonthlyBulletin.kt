@@ -206,13 +206,13 @@ fun MonthlyScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Boletim mensal", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
                 actions = {
                     val image = bitmap
                     if (image != null) {
                         IconButton(onClick = {
                             scope.launch { shareBitmap(context, image, "argos-mes-${LocalDate.now()}", "Boletim mensal do Argos") }
-                        }) { Icon(Icons.Filled.Share, contentDescription = "Compartilhar") }
+                        }) { Icon(Ph.Share, contentDescription = "Compartilhar") }
                     }
                 },
             )

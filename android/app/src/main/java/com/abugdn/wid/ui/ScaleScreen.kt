@@ -107,7 +107,7 @@ fun ScaleScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("E se fosse no Brasil?", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->

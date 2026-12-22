@@ -137,7 +137,7 @@ fun HomeScreen(
                 TopAppBar(
                     navigationIcon = {
                         IconButton(onClick = { searchOpen = false; query = "" }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Fechar busca")
+                            Icon(Ph.Close, contentDescription = "Fechar busca")
                         }
                     },
                     title = {
@@ -156,9 +156,9 @@ fun HomeScreen(
                 )
             } else {
                 TopAppBar(actions = {
-                    IconButton(onClick = { searchOpen = true }) { Icon(Icons.Filled.Search, contentDescription = "Buscar") }
-                    IconButton(onClick = { onRoute("tools") }) { Icon(Icons.Filled.Build, contentDescription = "Ferramentas") }
-                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Ajustes") }
+                    IconButton(onClick = { searchOpen = true }) { Icon(Ph.Search, contentDescription = "Buscar") }
+                    IconButton(onClick = { onRoute("tools") }) { Icon(Ph.Build, contentDescription = "Ferramentas") }
+                    IconButton(onClick = onSettings) { Icon(Ph.Settings, contentDescription = "Ajustes") }
                 }, title = {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     ArgosEyeIcon(feed?.global?.level, Modifier.padding(end = 10.dp).clickable(onClick = onClock))

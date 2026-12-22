@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 
 // Emoji usado como ícone (no começo de título de cartão, botão, chip ou ferramenta) vira um ícone de
-// traço fino na cor do texto: emoji muda de desenho de um celular para outro e brigava com a paleta.
+// desenho na cor do texto: emoji muda de desenho de um celular para outro e brigava com a paleta.
 // Os desenhos ficam em ArgosIconPaths.kt (gerado). Emoji sem desenho continua aparecendo como emoji.
 
 private val iconCache = HashMap<String, ImageVector>()
@@ -32,13 +32,39 @@ fun emojiIcon(emoji: String): ImageVector? {
     val key = emoji.replace("️", "")
     iconCache[key]?.let { return it }
     val d = EMOJI_ICON_PATHS[key] ?: return null
-    return ImageVector.Builder(key, 24.dp, 24.dp, 960f, 960f)
-        // Os caminhos do Material Symbols ficam na caixa 0 -960 960 960: desce 960 para caber no quadro.
-        .addGroup(translationY = 960f)
-        .addPath(addPathNodes(d), fill = SolidColor(Color.Black))
-        .clearGroup()
-        .build()
-        .also { iconCache[key] = it }
+    return duotone(key, EMOJI_ICON_BACK[key], d).also { iconCache[key] = it }
+}
+
+/**
+ * Ícone do Phosphor duotone (caixa 0 0 256 256): a camada de trás translúcida, o contorno inteiro. O tint
+ * do Icon pinta as duas e mantém a transparência, então o "vidro" de dentro acompanha a cor do ícone.
+ */
+private fun duotone(name: String, back: String?, front: String): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 256f, 256f).apply {
+        if (!back.isNullOrEmpty()) addPath(addPathNodes(back), fill = SolidColor(Color.Black), fillAlpha = 0.32f)
+        addPath(addPathNodes(front), fill = SolidColor(Color.Black))
+    }.build()
+
+private fun ui(key: String): ImageVector = duotone(key, UI_ICON_BACK[key], UI_ICON_PATHS.getValue(key))
+
+/** Ícones da interface (barras, voltar, fechar...), no mesmo Phosphor duotone dos cartões. */
+object Ph {
+    val ArrowBack by lazy { ui("ArrowBack") }
+    val Close by lazy { ui("Close") }
+    val Share by lazy { ui("Share") }
+    val Star by lazy { ui("Star") }
+    val Search by lazy { ui("Search") }
+    val Settings by lazy { ui("Settings") }
+    val Refresh by lazy { ui("Refresh") }
+    val Place by lazy { ui("Place") }
+    val Notifications by lazy { ui("Notifications") }
+    val Info by lazy { ui("Info") }
+    val Home by lazy { ui("Home") }
+    val Build by lazy { ui("Build") }
+    val Radar by lazy { ui("Radar") }
+    val CaretRight by lazy { ui("CaretRight") }
+    val CaretDown by lazy { ui("CaretDown") }
+    val Library by lazy { ui("Library") }
 }
 
 /** Separa o emoji do começo do texto, se for um que tem ícone: ("⚠", "NÚMEROS DIVERGENTES"). */

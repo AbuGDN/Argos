@@ -54,7 +54,7 @@ fun ClockScreen(onBack: () -> Unit, onRegion: (String) -> Unit) {
             TopAppBar(
                 title = { Text("Relógio do Argos", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },

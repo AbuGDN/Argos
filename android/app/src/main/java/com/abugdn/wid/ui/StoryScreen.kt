@@ -127,7 +127,7 @@ fun StoryScreen(onClose: () -> Unit, onOpen: (String) -> Unit) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Fechar", tint = Color.White) }
+                IconButton(onClick = onClose) { Icon(Ph.Close, contentDescription = "Fechar", tint = Color.White) }
             }
         }
         Button(

@@ -33,7 +33,7 @@ import com.abugdn.wid.data.SectionStatus
 
 /**
  * Cartão padrão do Argos. Todo cartão tem o mesmo cabeçalho:
- * título (ouro; vermelho em alerta) · ⓘ à direita com a explicação e a fonte ·
+ * título (roxo; fúcsia em alerta) · ícone de informação à direita com a explicação e a fonte ·
  * linha "fonte · atualizado há X" embaixo do título.
  *
  * [collapsedSummary] não nulo deixa o cartão recolhível: fechado, mostra só o título e o resumo.
@@ -79,19 +79,19 @@ fun ArgosCard(
                     titleExtra?.invoke()
                 }
                 if (info != null) {
-                    Text(
-                        "ⓘ",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.clickable { showInfo = true }.padding(horizontal = 10.dp, vertical = 2.dp),
+                    androidx.compose.material3.Icon(
+                        Ph.Info,
+                        contentDescription = "Sobre este cartão",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.clickable { showInfo = true }.padding(horizontal = 8.dp, vertical = 2.dp).size(22.dp),
                     )
                 }
                 if (collapsible) {
-                    Text(
-                        if (expanded) "▾" else "▸",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp),
+                    androidx.compose.material3.Icon(
+                        if (expanded) Ph.CaretDown else Ph.CaretRight,
+                        contentDescription = if (expanded) "Recolher" else "Abrir",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 6.dp).size(18.dp),
                     )
                 } else if (info == null) {
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))

@@ -138,7 +138,7 @@ fun RadarScreen(onOpen: (String) -> Unit, onRegion: (String) -> Unit, tab: Int =
                         IconButton(onClick = {
                             loading = true
                             scope.launch { repo.refresh(); loading = false }
-                        }) { Icon(Icons.Filled.Refresh, contentDescription = "Atualizar") }
+                        }) { Icon(Ph.Refresh, contentDescription = "Atualizar") }
                     }
                 },
             )

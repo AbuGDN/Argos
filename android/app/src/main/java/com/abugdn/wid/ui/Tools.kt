@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -166,7 +167,7 @@ fun ToolsScreen(onBack: () -> Unit, onRoute: (String) -> Unit) {
             TopAppBar(
                 title = { Text("Ferramentas", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },
@@ -183,9 +184,9 @@ fun ToolsScreen(onBack: () -> Unit, onRoute: (String) -> Unit) {
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text("Buscar ferramenta (ex.: sirene, nuclear, mapa)") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Ph.Search, contentDescription = null) },
                     trailingIcon = if (query.isNotEmpty()) {
-                        { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "Limpar busca") } }
+                        { IconButton(onClick = { query = "" }) { Icon(Ph.Close, contentDescription = "Limpar busca") } }
                     } else null,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 8.dp),
@@ -243,10 +244,14 @@ private fun GroupHeader(text: String, count: Int? = null, collapsed: Boolean = f
                 modifier = Modifier.weight(1f),
             )
             if (onToggle != null) {
-                Text(
-                    (if (collapsed) "${count ?: ""} ▸" else "▾").trim(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (collapsed && count != null) {
+                    Text("$count", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Icon(
+                    if (collapsed) Ph.CaretRight else Ph.CaretDown,
+                    contentDescription = if (collapsed) "Abrir" else "Recolher",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp).size(16.dp),
                 )
             }
         }

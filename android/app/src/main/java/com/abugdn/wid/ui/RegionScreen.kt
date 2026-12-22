@@ -72,7 +72,7 @@ fun RegionScreen(tag: String, onBack: () -> Unit, onOpen: (String) -> Unit, onRo
             TopAppBar(
                 title = { Text(label, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },

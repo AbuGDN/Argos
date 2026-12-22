@@ -72,7 +72,7 @@ fun CourseScreen(onBack: () -> Unit, initial: String? = null, onRegion: (String)
         topBar = {
             TopAppBar(
                 title = { Text("Curso rápido", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->
@@ -122,7 +122,7 @@ private fun LessonView(lesson: Lesson, onClose: () -> Unit, onFinish: () -> Unit
         topBar = {
             TopAppBar(
                 title = { Text(lesson.title, fontWeight = FontWeight.Bold, maxLines = 1) },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") } },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Ph.ArrowBack, contentDescription = "Voltar") } },
             )
         },
     ) { padding ->

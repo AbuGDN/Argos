@@ -172,7 +172,9 @@ android/app/src/main/java/com/abugdn/wid/
                          visível (DARK_MAP_CREDIT). Não volte ao MAPNIK: claro e com nomes na língua local
   ui/ArgosIcons.kt       emoji no começo de título de cartão (ArgosCard), botão, chip ou ferramenta vira ícone
                          (IconText/emojiIcon); desenhos em ArgosIconPaths.kt, GERADO por
-                         backend/tools/gerar_icones.py (Material Symbols, Apache-2.0). Emoji novo como ícone:
+                         backend/tools/gerar_icones.py (Phosphor Icons 2.1.1 duotone, MIT, desde 21/12/2026 no ramo
+                         prototipo-sala-vidro; antes Material Symbols). Ícones da interface (barras, voltar, ⓘ, setas)
+                         no objeto Ph; as silhuetas de avião e navio do mapa ficaram fixas em MapMarkers.kt. Emoji novo como ícone:
                          acrescente no gerador; sem desenho ele continua como emoji. O teste IconsAndRoutesTest
                          falha se uma ferramenta ficar sem ícone (bandeiras ficam como emoji de propósito)
   data/Course.kt         Curso rápido (lições); ui/CourseScreen.kt
@@ -199,18 +201,18 @@ android/app/src/main/java/com/abugdn/wid/
                          rotas antigas "radar:4"/"radar:5" passam por radarTabFor(); em Sensores os
                          cartões em alerta sobem e os calmos vêm recolhidos
   ui/Sala.kt             visual "sala de situação + vidro" (ramo prototipo-sala-vidro, 21/12/2026, ainda não
-                         publicado): SalaShape (cantos 4 dp), salaFrame (moldura de 1 px), salaLabel (mono
+                         publicado): SalaShape (cantos 4 dp), salaFrame (moldura de 1 px), salaLabel (rótulo
                          espaçado), utcNow(); glass(state) = vidro com borrão (biblioteca Haze 1.1.1: as 1.5+
                          puxam Compose mais novo que o BOM). Vidro só onde há imagem atrás: camadas e legenda
                          do mapa (o MapView do osmdroid é borrado de verdade no Android 12+) e manchete da
-                         Principal do dia sobre a foto. No tema, labelMedium é mono; labelSmall NÃO (frase
-                         longa em mono ficou ilegível). Na mesma prévia: paleta roxa (Accent #9479EA texto, AccentDeep #4B2FA0
+                         Principal do dia sobre a foto. No tema, labelMedium e salaLabel são Plus Jakarta em
+                         maiúsculas espaçadas (eram mono até 21/12/2026); labelSmall fica em Inter. Na mesma prévia: paleta roxa (Accent #9479EA texto, AccentDeep #4B2FA0
                          fundos, Alert fúcsia #D6337F, tensão ardósia→roxo→orquídea→fúcsia), fundo ArgosBackdrop
                          (camada própria: redesenhar a cada quadro travava), cartões translúcidos de 20 dp, barra de
                          baixo em pílula, fontes embutidas em res/font (Plus Jakarta Sans em títulos, rótulos e números; Inter no texto; Cinzel na marca;
                          Source Serif 4 só no modo de leitura com serifa; JetBrains Mono descartada pelo dono;
                          OFL em android/licencas-fontes). Medido no emulador: ~1,7× o tempo de quadro do app atual;
-                         borrão de verdade só no mapa. Ícones de cartão em pastilha de vidro (GlassIcon); conjunto de ícones ainda em aberto com o dono
+                         borrão de verdade só no mapa. Ícones de cartão em pastilha de vidro (GlassIcon); conjunto de ícones: Phosphor Duotone (escolha do dono)
   ui/Cards.kt            ArgosCard: cartão padrão (título, "fonte · atualizado há X", ⓘ com a explicação,
                          recolhível). Cartão novo usa ele; texto longo de fonte vai no `info`, não no corpo
   ui/Tools.kt            Ferramentas (TOOL_GROUPS) e painel da tela Hoje. Navegação por rotas em

@@ -793,7 +793,7 @@ fun MapScreen(onRegion: (String) -> Unit, onOpen: (String) -> Unit) {
                         }
                         if (tag in REGION_CONTEXT) {
                             IconButton(onClick = { onRegion(tag) }) {
-                                Icon(Icons.Filled.Info, contentDescription = "Contexto de ${TAG_LABELS.getValue(tag)}")
+                                Icon(Ph.Info, contentDescription = "Contexto de ${TAG_LABELS.getValue(tag)}")
                             }
                         } else {
                             Spacer(Modifier.width(48.dp))

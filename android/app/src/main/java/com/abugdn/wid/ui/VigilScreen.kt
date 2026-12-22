@@ -59,7 +59,7 @@ fun VigilScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onRegion: (String)
             TopAppBar(
                 title = { Text("Registro de vigília", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
             )
         },

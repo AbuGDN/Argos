@@ -118,7 +118,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 title = { Text(current?.let { "${it.icon} ${it.title}" } ?: "Ajustes") },
                 navigationIcon = {
                     IconButton(onClick = { if (page != null) page = null else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
+                        Icon(Ph.ArrowBack, contentDescription = "Voltar")
                     }
                 },
             )
@@ -251,7 +251,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                                     selected = true,
                                     onClick = { update { st -> st.copy(watchWords = st.watchWords - word) } },
                                     label = { Text(word) },
-                                    trailingIcon = { Icon(Icons.Filled.Close, contentDescription = "Remover $word") },
+                                    trailingIcon = { Icon(Ph.Close, contentDescription = "Remover $word") },
                                 )
                             }
                         }

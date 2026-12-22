@@ -64,14 +64,14 @@ fun BulletinScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Boletim semanal", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Ph.ArrowBack, contentDescription = "Voltar") }
                 },
                 actions = {
                     val image = bitmap
                     if (image != null) {
                         IconButton(onClick = {
                             scope.launch { shareBitmap(context, image, "argos-boletim-${LocalDate.now()}", "Boletim semanal do Argos") }
-                        }) { Icon(Icons.Filled.Share, contentDescription = "Compartilhar") }
+                        }) { Icon(Ph.Share, contentDescription = "Compartilhar") }
                     }
                 },
             )
