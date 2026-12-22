@@ -34,14 +34,14 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 "Nova versão ${available.versionName} disponível",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             val hint = when (val s = state) {
                 UpdateState.Idle -> "Você está na ${updater.installedName}."
@@ -49,19 +49,19 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                 UpdateState.NeedsPermission -> "Permita \"instalar apps desconhecidos\" para o Argos e toque em Atualizar de novo."
                 is UpdateState.Failed -> "${s.message}. Tente de novo ou baixe pelo navegador."
             }
-            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { updater.install(available) },
                     enabled = state != UpdateState.Downloading,
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimary,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        contentColor = MaterialTheme.colorScheme.primaryContainer,
                     ),
                 ) { Text("Atualizar") }
                 TextButton(onClick = { openUrl(context, available.pageUrl) }) {
-                    Text("Ver no GitHub", color = MaterialTheme.colorScheme.onPrimary)
+                    Text("Ver no GitHub", color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
         }

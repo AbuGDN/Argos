@@ -1,12 +1,16 @@
 package com.abugdn.wid.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -54,4 +58,42 @@ fun Modifier.glass(state: HazeState, shape: Shape = RoundedCornerShape(20.dp)): 
         )
     }
     return this.clip(shape).hazeChild(state, style).border(1.dp, GlassEdge, shape)
+}
+
+/**
+ * Ícone com volume, no estilo do vidro: o desenho em degradê (claro em cima, cor embaixo) dentro de uma
+ * pastilha translúcida com brilho no alto e borda de vidro. Usado nos títulos de cartão (IconText badge).
+ */
+@Composable
+fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, size: androidx.compose.ui.unit.Dp) {
+    val tile = size * 1.7f
+    val shape = RoundedCornerShape(tile * 0.32f)
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(tile).clip(shape)
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.38f), tint.copy(alpha = 0.10f))))
+            .drawWithContent {
+                drawContent()
+                // Brilho de vidro na metade de cima.
+                drawOval(
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), endY = this.size.height * 0.55f),
+                    topLeft = androidx.compose.ui.geometry.Offset(-this.size.width * 0.15f, -this.size.height * 0.35f),
+                    size = androidx.compose.ui.geometry.Size(this.size.width * 1.3f, this.size.height * 0.85f),
+                )
+            }
+            .border(1.dp, GlassEdge, shape),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        val painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(icon)
+        val light = Color.White.copy(alpha = 0.95f)
+        androidx.compose.foundation.Image(
+            painter,
+            contentDescription = null,
+            modifier = Modifier.size(size)
+                .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(listOf(light, tint)), blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn)
+                },
+        )
+    }
 }

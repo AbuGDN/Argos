@@ -67,6 +67,8 @@ fun IconText(
     fontWeight: FontWeight? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
+    /** Verdadeiro: ícone com volume numa pastilha de vidro (títulos de cartão). */
+    badge: Boolean = false,
 ) {
     val split = splitIcon(text)
     if (split == null) {
@@ -77,11 +79,11 @@ fun IconText(
     val tint = if (color != Color.Unspecified) color else style.color.takeIf { it != Color.Unspecified } ?: LocalContentColor.current
     val size = with(LocalDensity.current) { (if (style.fontSize.isSpecified) style.fontSize else LocalTextStyle.current.fontSize).toDp() * 1.25f }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size))
+        if (badge) GlassIcon(icon, tint, size) else Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size))
         if (rest.isNotEmpty()) {
             Text(
                 rest,
-                Modifier.padding(start = 6.dp),
+                Modifier.padding(start = if (badge) 10.dp else 6.dp),
                 color = color,
                 style = style,
                 fontWeight = fontWeight,

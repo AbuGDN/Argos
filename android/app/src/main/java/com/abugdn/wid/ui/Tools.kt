@@ -375,12 +375,12 @@ private fun MiniCard(
     valueContent: (@Composable () -> Unit)? = null,
 ) {
     Card(
-        modifier = Modifier.width(150.dp).height(104.dp).salaFrame().breathingBorder(alert, CardShape).clickable(onClick = onClick),
+        modifier = Modifier.width(150.dp).height(118.dp).salaFrame().breathingBorder(alert, CardShape).clickable(onClick = onClick),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(Modifier.padding(10.dp)) {
-            Text(label, style = salaLabel(), color = if (alert) Alert else Accent, fontWeight = FontWeight.Bold, maxLines = 1)
+            IconText(label, style = salaLabel(), color = if (alert) Alert else Accent, fontWeight = FontWeight.Bold, maxLines = 1, badge = true)
             if (valueContent != null) {
                 valueContent()
             } else if (value != null) {

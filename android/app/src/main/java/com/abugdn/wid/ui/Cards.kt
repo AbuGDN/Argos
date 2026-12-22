@@ -74,6 +74,7 @@ fun ArgosCard(
                         style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.6.sp),
                         color = titleColor ?: if (alert) Alert else Accent,
                         fontWeight = FontWeight.Bold,
+                        badge = true,
                     )
                     titleExtra?.invoke()
                 }

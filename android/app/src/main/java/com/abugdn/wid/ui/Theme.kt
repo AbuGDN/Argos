@@ -50,6 +50,9 @@ val Ash = Color(0xFF8A86A0)
 private val dark = darkColorScheme(
     primary = Accent,
     onPrimary = Bone,
+    // Faixas de destaque (aviso de versão nova): roxo escuro com texto claro.
+    primaryContainer = AccentDeep,
+    onPrimaryContainer = Bone,
     secondary = Ash,
     onSecondary = Ink,
     tertiary = Alert,
@@ -100,6 +103,8 @@ private val glassDark = dark.copy(
 /** Tema claro: papel lavanda com tinta escura e roxo mais fechado. */
 private val light = lightColorScheme(
     primary = Color(0xFF5B3DB0),
+    primaryContainer = Color(0xFFE2D8F5),
+    onPrimaryContainer = Color(0xFF2E1F5C),
     onPrimary = Color.White,
     secondary = Color(0xFF66617A),
     tertiary = Alert,
@@ -127,13 +132,16 @@ val ArgosSans = variable(R.font.inter, 400, 500, 600, 700)
 /** Títulos e manchetes: Source Serif 4 (serifa de leitura, mais leve que a serifa do sistema). */
 val ArgosSerif = variable(R.font.source_serif, 400, 500, 600, 700)
 
+/** Títulos, manchetes e nomes de tela: Plus Jakarta Sans (a mais vista em interfaces de vidro). */
+val ArgosTitle = variable(R.font.plus_jakarta, 500, 600, 700, 800)
+
 /** Números, rótulos e selos: JetBrains Mono. */
 val ArgosMono = variable(R.font.jetbrains_mono, 400, 500, 700)
 
 /** Só a marca "ARGOS": Cinzel, letras romanas de inscrição. */
 val ArgosLogo = variable(R.font.cinzel, 600, 700)
 
-/** Títulos em serifa (clima de documento antigo); texto corrido sem serifa para leitura. */
+/** Títulos em Plus Jakarta Sans, texto corrido em Inter, rótulos em mono. */
 private fun argosTypography(): Typography {
     val t = Typography()
     val base = t.copy(
@@ -145,7 +153,8 @@ private fun argosTypography(): Typography {
         displayLarge = t.displayLarge.copy(fontFamily = ArgosSerif),
         displayMedium = t.displayMedium.copy(fontFamily = ArgosSerif),
     )
-    val serif = ArgosSerif
+    // Títulos em Plus Jakarta Sans; a serifa (Source Serif 4) ficou só para o modo de leitura com serifa.
+    val serif = ArgosTitle
     return base.copy(
         displaySmall = base.displaySmall.copy(fontFamily = serif),
         headlineLarge = base.headlineLarge.copy(fontFamily = serif),
